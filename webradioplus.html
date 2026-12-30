@@ -186,6 +186,25 @@ kbd {
   font: 700 10px/1.2 ui-monospace, SFMono-Regular, Consolas, monospace;
 }
 .header-actions { display: flex; align-items: center; gap: 7px; margin-left: auto; }
+.language-toggle {
+  height: 40px;
+  padding: 0 10px;
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  color: var(--muted);
+  background: var(--panel);
+  transition: transform .18s ease, color .18s ease, border-color .18s ease, background .18s ease;
+}
+.language-toggle:hover { color: var(--text); border-color: var(--accent); transform: translateY(-2px); }
+.language-options { display: inline-flex; align-items: center; gap: 3px; font-size: 10px; font-weight: 900; letter-spacing: .04em; }
+.language-options [data-lang-option] { padding: 3px 4px; border-radius: 5px; color: var(--faint); transition: color .18s ease, background .18s ease; }
+.language-toggle[data-active="fr"] [data-lang-option="fr"], .language-toggle[data-active="en"] [data-lang-option="en"] { color: var(--bg); background: var(--accent); }
+.language-slash { color: var(--faint); }
 .catalog-status { display: flex; align-items: center; gap: 8px; margin-right: 7px; color: var(--muted); font-size: 11px; font-weight: 700; white-space: nowrap; }
 .status-dot { width: 7px; height: 7px; flex: 0 0 auto; border-radius: 50%; background: var(--faint); }
 .status-dot.online { background: var(--good); box-shadow: 0 0 0 4px var(--accent-soft); }
@@ -592,6 +611,8 @@ button.chip:hover { color: var(--accent); border-color: var(--accent); }
   .search-input { padding-right: 14px; }
   .header-actions { gap: 5px; }
   .header-actions .icon-btn { width: 37px; height: 37px; }
+  .language-toggle { height: 37px; padding: 0 8px; }
+  .language-toggle > .icon { display: none; }
   .header-actions [data-action="themes"] { display: none; }
   .catalog-banner { width: calc(100% - 22px); align-items: flex-start; flex-wrap: wrap; }
   .main-layout { padding: 11px 10px 178px; gap: 11px; }
@@ -631,9 +652,14 @@ button.chip:hover { color: var(--accent); border-color: var(--accent); }
   .timer-presets { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 @media (max-width: 430px) {
-  .brand-name { font-size: 12px; }
+  .brand-name { font-size: 11px; }
   .brand-mark { width: 36px; height: 36px; }
+  .brand { gap: 7px; }
+  .header-actions { gap: 4px; }
   .header-actions [data-action="help"] { display: none; }
+  .language-toggle { padding: 0 6px; }
+  .language-options { gap: 1px; font-size: 9px; }
+  .language-options [data-lang-option] { padding: 3px; }
   .filter-grid { grid-template-columns: minmax(0, 1fr); }
   .station-list.grid-view { grid-template-columns: minmax(0, 1fr); }
   .card-art { aspect-ratio: 1.7 !important; }
@@ -712,6 +738,7 @@ button.chip:hover { color: var(--accent); border-color: var(--accent); }
           <kbd>F</kbd>
         </label>
         <div class="header-actions">
+          <button id="language-toggle" type="button" class="language-toggle" data-action="toggle-language" data-active="fr" aria-label="Passer l’interface en anglais" title="Passer l’interface en anglais"><svg class="icon sm" aria-hidden="true"><use href="#i-globe"/></svg><span class="language-options" aria-hidden="true"><span data-lang-option="fr">FR</span><span class="language-slash">/</span><span data-lang-option="en">EN</span></span></button>
           <div id="catalog-status" class="catalog-status" title="État du catalogue"><span class="status-dot fallback"></span><span>Mode secours</span></div>
           <button type="button" class="icon-btn" data-action="timer" aria-label="Minuterie d’arrêt (T)" title="Minuterie (T)"><svg class="icon"><use href="#i-timer"/></svg></button>
           <button type="button" class="icon-btn" data-action="themes" aria-label="Choisir un thème" title="Thèmes"><svg class="icon"><use href="#i-theme"/></svg></button>
@@ -732,16 +759,16 @@ button.chip:hover { color: var(--accent); border-color: var(--accent); }
           <button type="button" class="nav-item" data-tab="custom"><svg class="icon"><use href="#i-folder"/></svg><span class="nav-label">Mes flux</span><span class="nav-count" data-count="custom">0</span></button>
         </nav>
         <section class="side-section soft-panel">
-          <h2 class="side-title">Genres rapides <svg class="icon sm"><use href="#i-tag"/></svg></h2>
+          <h2 class="side-title"><span class="side-title-text">Genres rapides</span> <svg class="icon sm"><use href="#i-tag"/></svg></h2>
           <div id="genre-quick" class="genre-quick"></div>
         </section>
         <section class="shortcut-card panel">
           <svg class="icon accent"><use href="#i-sparkle"/></svg>
           <strong>Commande au clavier</strong>
-          <p>Appuyez sur <kbd>?</kbd> pour afficher tous les raccourcis.</p>
+          <p><span class="shortcut-prefix">Appuyez sur</span> <kbd>?</kbd> <span class="shortcut-suffix">pour afficher tous les raccourcis.</span></p>
           <button type="button" class="text-btn" data-action="help">Ouvrir l’aide</button>
         </section>
-        <a class="source-link" href="https://www.radio-browser.info/" target="_blank" rel="noopener noreferrer">Données ouvertes Radio Browser <svg class="icon sm"><use href="#i-external"/></svg></a>
+        <a class="source-link" href="https://www.radio-browser.info/" target="_blank" rel="noopener noreferrer"><span class="source-link-text">Données ouvertes Radio Browser</span> <svg class="icon sm"><use href="#i-external"/></svg></a>
       </aside>
 
       <section class="content-column">
@@ -788,7 +815,7 @@ button.chip:hover { color: var(--accent); border-color: var(--accent); }
             </select><svg class="icon"><use href="#i-chevron-down"/></svg></label>
           </div>
           <div class="filter-bottom">
-            <button id="https-toggle" type="button" class="switch-label" role="switch" aria-checked="true"><span class="switch-track"></span>HTTPS seulement</button>
+            <button id="https-toggle" type="button" class="switch-label" role="switch" aria-checked="true"><span class="switch-track"></span><span class="https-label">HTTPS seulement</span></button>
             <button id="reset-filters" type="button" class="text-btn" hidden>Réinitialiser les filtres</button>
             <span id="last-updated" class="last-updated">URL Radio France documentées le 30 décembre 2026</span>
           </div>
@@ -866,7 +893,7 @@ button.chip:hover { color: var(--accent); border-color: var(--accent); }
     <div id="toast-root" class="toast-root" aria-live="polite" aria-atomic="false"></div>
     <div id="modal-root"></div>
     <input id="import-input" type="file" accept="application/json,.json" hidden>
-    <noscript><div style="position:fixed;inset:0;z-index:200;display:grid;place-items:center;padding:30px;background:#070a12;color:#f2f5f7;text-align:center">JavaScript est nécessaire pour rechercher et lire les stations. Activez-le dans votre navigateur, puis rouvrez ce fichier.</div></noscript>
+    <noscript><div style="position:fixed;inset:0;z-index:200;display:grid;place-items:center;padding:30px;background:#070a12;color:#f2f5f7;text-align:center"><p>JavaScript est nécessaire pour rechercher et lire les stations. Activez-le dans votre navigateur, puis rouvrez ce fichier.</p><p lang="en">JavaScript is required to search and play stations. Enable it in your browser, then reopen this file.</p></div></noscript>
   </div>
   <script>
 'use strict';
@@ -885,6 +912,558 @@ const MAX_HISTORY = 50;
 const RADIO_FRANCE_DOC = 'https://developers.radiofrance.fr/doc/en/tutorial-by-example/list-locals-and-webradios';
 const IS_LOCAL = typeof location !== 'undefined' && location.protocol === 'file:';
 
+let activeLanguage = 'fr';
+
+const EN_TRANSLATIONS = {
+  'WebRadio Plus Studio, lecteur de radios en direct autonome, avec catalogue Radio Browser, favoris, historique et flux personnels.': 'WebRadio Plus Studio, a standalone live radio player with Radio Browser catalog, favorites, history and personal streams.',
+  'Studio · version 3.0': 'Studio · version 3.0',
+  'WebRadio Plus Studio, accueil': 'WebRadio Plus Studio, home',
+  'Rechercher une station': 'Search for a station',
+  'Rechercher une station, un genre, un pays…': 'Search for a station, genre or country…',
+  'Passer l’interface en anglais': 'Switch interface to English',
+  'Passer l’interface en français': 'Switch interface to French',
+  'Interface passée en anglais.': 'Interface switched to English.',
+  'Interface passée en français.': 'Interface switched to French.',
+  'Minuterie d’arrêt (T)': 'Sleep timer (T)',
+  'Minuterie (T)': 'Timer (T)',
+  'Choisir un thème': 'Choose a theme',
+  'Thèmes': 'Themes',
+  'Réglages et sauvegarde': 'Settings and backup',
+  'Réglages': 'Settings',
+  'Aide et raccourcis (?)': 'Help and shortcuts (?)',
+  'Aide (?)': 'Help (?)',
+  'Navigation principale': 'Main navigation',
+  'Navigation mobile': 'Mobile navigation',
+  'Découvrir': 'Discover',
+  'Favoris': 'Favorites',
+  'Historique': 'History',
+  'Mes flux': 'My streams',
+  'Genres rapides': 'Quick genres',
+  'Commande au clavier': 'Keyboard control',
+  'Appuyez sur': 'Press',
+  'pour afficher tous les raccourcis.': 'to view all shortcuts.',
+  'Ouvrir l’aide': 'Open help',
+  'Données ouvertes Radio Browser': 'Radio Browser open data',
+  'Filtres du catalogue': 'Catalog filters',
+  'Genre': 'Genre',
+  'Pays': 'Country',
+  'Langue': 'Language',
+  'Tri': 'Sort',
+  'Filtrer par genre': 'Filter by genre',
+  'Filtrer par pays': 'Filter by country',
+  'Filtrer par langue': 'Filter by language',
+  'Trier les stations': 'Sort stations',
+  'HTTPS seulement': 'HTTPS only',
+  'Réinitialiser les filtres': 'Reset filters',
+  'Ajouter un flux personnel (N)': 'Add a personal stream (N)',
+  'Ajouter un flux (N)': 'Add a stream (N)',
+  'Actualiser le catalogue (R)': 'Refresh catalog (R)',
+  'Actualiser (R)': 'Refresh (R)',
+  'Mode d’affichage': 'Display mode',
+  'Vue liste': 'List view',
+  'Vue grille': 'Grid view',
+  'Liste des stations': 'Station list',
+  'Studio d’écoute': 'Listening studio',
+  'Station précédente': 'Previous station',
+  'Station suivante': 'Next station',
+  'Informations sur la station': 'Station information',
+  'Les titres des chansons ne sont pas affichés, car tous les flux n’exposent pas leurs métadonnées ICY au navigateur.': 'Song titles are not displayed because not all streams expose their ICY metadata to the browser.',
+  'Lecteur audio': 'Audio player',
+  'Précédente': 'Previous',
+  'Suivante': 'Next',
+  'Arrêter (S)': 'Stop (S)',
+  'Espace : lecture ou pause': 'Space: play or pause',
+  'Favori (A)': 'Favorite (A)',
+  'Volume': 'Volume',
+  'Minuterie d’arrêt': 'Sleep timer',
+  'Minuterie': 'Timer',
+
+  'Tous les genres': 'All genres',
+  'Pop': 'Pop',
+  'Rock': 'Rock',
+  'Jazz': 'Jazz',
+  'Classique': 'Classical',
+  'Électronique': 'Electronic',
+  'Hip-hop': 'Hip-hop',
+  'Metal': 'Metal',
+  'Blues': 'Blues',
+  'Country': 'Country',
+  'Ambiant': 'Ambient',
+  'Techno': 'Techno',
+  'House': 'House',
+  'Reggae': 'Reggae',
+  'R&B': 'R&B',
+  'Folk': 'Folk',
+  'Indie': 'Indie',
+  'Punk': 'Punk',
+  'Soul': 'Soul',
+  'Nouvelles': 'News',
+  'Talk': 'Talk',
+  'Sports': 'Sports',
+  'Lo-fi': 'Lo-fi',
+  'Chillout': 'Chillout',
+  'Synthwave': 'Synthwave',
+  'Tous les pays': 'All countries',
+  'Canada': 'Canada',
+  'France': 'France',
+  'États-Unis': 'United States',
+  'Royaume-Uni': 'United Kingdom',
+  'Allemagne': 'Germany',
+  'Japon': 'Japan',
+  'Australie': 'Australia',
+  'Brésil': 'Brazil',
+  'Espagne': 'Spain',
+  'Italie': 'Italy',
+  'Pays-Bas': 'Netherlands',
+  'Suède': 'Sweden',
+  'Norvège': 'Norway',
+  'Finlande': 'Finland',
+  'Mexique': 'Mexico',
+  'Argentine': 'Argentina',
+  'Corée du Sud': 'South Korea',
+  'Inde': 'India',
+  'Toutes les langues': 'All languages',
+  'Français': 'French',
+  'Anglais': 'English',
+  'Espagnol': 'Spanish',
+  'Allemand': 'German',
+  'Italien': 'Italian',
+  'Portugais': 'Portuguese',
+  'Japonais': 'Japanese',
+  'Popularité': 'Popularity',
+  'Clics cumulés': 'Total clicks',
+  'Nom (A à Z)': 'Name (A to Z)',
+  'Mise à jour récente': 'Recently updated',
+  'Lime électrique et violet profond': 'Electric lime and deep purple',
+  'Néons cyan et magenta': 'Cyan and magenta neon',
+  'Contraste chaud et rétro': 'Warm retro contrast',
+  'Bleu pétrole et tons doux': 'Teal and soft tones',
+  'Pastels apaisants': 'Soothing pastels',
+  'Bleu arctique et sobre': 'Arctic and understated blue',
+  'Gris neutre et cyan': 'Neutral gray and cyan',
+
+  'Station sans nom': 'Unnamed station',
+  'Date inconnue': 'Unknown date',
+  'Radio': 'Radio',
+  'Radio en direct': 'Live radio',
+  'Mettre en pause {name}': 'Pause {name}',
+  'Écouter {name}': 'Listen to {name}',
+  'Retirer des favoris': 'Remove from favorites',
+  'Ajouter aux favoris': 'Add to favorites',
+  'Modifier {name}': 'Edit {name}',
+  'Supprimer {name}': 'Delete {name}',
+  'Pays inconnu': 'Unknown country',
+  'Direct': 'Live',
+  'Débit inconnu': 'Unknown bitrate',
+  'votes': 'votes',
+  'Aucune station ne correspond': 'No stations match',
+  'Modifiez votre recherche ou réinitialisez les filtres.': 'Change your search or reset the filters.',
+  'Aucun favori pour le moment': 'No favorites yet',
+  'Cliquez sur l’étoile d’une station pour la retrouver ici, même après avoir fermé le fichier.': 'Click a station star to find it here, even after closing the file.',
+  'Votre historique est vide': 'Your history is empty',
+  'Lancez une station. Elle apparaîtra ici après le début réel de la lecture.': 'Play a station. It will appear here once playback actually starts.',
+  'Ajoutez votre première fréquence': 'Add your first station',
+  'Enregistrez une adresse MP3, AAC ou HLS compatible avec votre navigateur. Le flux reste sur cet appareil.': 'Save an MP3, AAC or HLS address compatible with your browser. The stream stays on this device.',
+  'Le catalogue intégré est limité à {count} flux Radio France. Pour une recherche mondiale, notamment au Canada, essayez le catalogue en ligne ou ajoutez votre propre flux.': 'The built-in catalog is limited to {count} Radio France streams. For a worldwide search, including Canada, try the online catalog or add your own stream.',
+  'Ajouter un flux': 'Add a stream',
+  'Essayer le catalogue en ligne': 'Try the online catalog',
+  'Réinitialiser': 'Reset',
+  'Stations': 'Stations',
+  'Mes favoris': 'My favorites',
+  'Historique d’écoute': 'Listening history',
+  'Mes flux personnels': 'My personal streams',
+  '{displayed} sur {total} · double-clic pour écouter': '{displayed} of {total} · double-click to listen',
+  'Afficher {count} station de plus': 'Show {count} more station',
+  'Afficher {count} stations de plus': 'Show {count} more stations',
+  '{count} favori': '{count} favorite',
+  '{count} favoris': '{count} favorites',
+  '{count} écoute': '{count} listen',
+  '{count} écoutes': '{count} listens',
+  '{count} station': '{count} station',
+  '{count} stations': '{count} stations',
+  'Mode autonome': 'Standalone mode',
+  'Votre radio, sans serveur.': 'Your radio, no server required.',
+  '{count} flux Radio France sont intégrés. Ajoutez vos propres adresses ou tentez le catalogue mondial. La lecture audio nécessite Internet.': '{count} Radio France streams are built in. Add your own addresses or try the worldwide catalog. Audio playback requires Internet.',
+  'Radio en direct, sans friction': 'Live radio, no friction',
+  'Le monde en direct.': 'The world, live.',
+  'Explorez le catalogue ouvert Radio Browser et trouvez votre prochaine fréquence.': 'Explore the open Radio Browser catalog and find your next station.',
+  'Votre bibliothèque': 'Your library',
+  'Vos favoris, au même endroit.': 'All your favorites in one place.',
+  'Retrouvez vos stations enregistrées et exportez-les dans un fichier JSON.': 'Find your saved stations and export them to a JSON file.',
+  'Vos écoutes récentes': 'Your recent listens',
+  'Reprenez où vous étiez.': 'Pick up where you left off.',
+  'Les 50 dernières stations écoutées sont conservées uniquement sur cet appareil.': 'The last 50 stations played are stored only on this device.',
+  'Votre catalogue personnel': 'Your personal catalog',
+  'Vos flux, vos règles.': 'Your streams, your rules.',
+  'Ajoutez, modifiez et exportez vos propres adresses de radio. Aucun compte n’est nécessaire.': 'Add, edit and export your own radio addresses. No account required.',
+  'Recherche du catalogue mondial en cours…': 'Searching the worldwide catalog…',
+  'Catalogue mondial actualisé à {time}{host}': 'Worldwide catalog updated at {time}{host}',
+  ' · {host}': ' · {host}',
+  'Catalogue intégré de secours · recherche mondiale indisponible': 'Built-in fallback catalog · worldwide search unavailable',
+  'URL Radio France relevées dans la documentation le 30 décembre 2026': 'Radio France URLs documented on December 30, 2026',
+  'Connexion…': 'Connecting…',
+  'Recherche Radio Browser en cours': 'Radio Browser search in progress',
+  'Catalogue mondial': 'Worldwide catalog',
+  'Serveur {host}': 'Server {host}',
+  'Catalogue Radio Browser': 'Radio Browser catalog',
+  'Catalogue secours': 'Fallback catalog',
+  'Mode secours': 'Fallback mode',
+  'Catalogue intégré limité': 'Limited built-in catalog',
+  'Connexion au catalogue Radio Browser.': 'Connecting to the Radio Browser catalog.',
+  'Les {count} stations intégrées restent utilisables pendant la recherche.': 'The {count} built-in stations remain available while searching.',
+  'Catalogue en ligne injoignable.': 'Online catalog unavailable.',
+  'Les résultats affichés viennent du catalogue intégré limité, pas d’une recherche mondiale.': 'The results shown come from the limited built-in catalog, not a worldwide search.',
+  'Réessayer': 'Try again',
+  'Mode local autonome.': 'Standalone local mode.',
+  '{count} stations Radio France sont intégrées. Le catalogue mondial, dont le Canada, demande un essai réseau que l’ouverture en file:// peut bloquer. Les flux audio nécessitent Internet.': '{count} Radio France stations are built in. The worldwide catalog, including Canada, requires a network request that opening through file:// may block. Audio streams require Internet.',
+  'Essayer en ligne': 'Try online',
+  'Prêt': 'Ready',
+  'Connexion': 'Connecting',
+  'En direct': 'Live',
+  'En pause': 'Paused',
+  'Flux indisponible': 'Stream unavailable',
+  'Sélectionnez une station': 'Select a station',
+  'Mettre en pause': 'Pause',
+  'Lire': 'Play',
+  'Lecture': 'Play',
+  'Retirer des favoris (X)': 'Remove from favorites (X)',
+  'Ajouter aux favoris (A)': 'Add to favorites (A)',
+  'Réactiver le son (M)': 'Unmute (M)',
+  'Couper le son (M)': 'Mute (M)',
+  'Choisissez une station': 'Choose a station',
+  'Radio internationale': 'International radio',
+  'Votre prochaine écoute commence ici.': 'Your next listen starts here.',
+  'Sélection': 'Selection',
+  'Sélectionnez une station pour afficher son débit, son codec, ses tags et son flux.': 'Select a station to view its bitrate, codec, tags and stream.',
+  'Flux personnel': 'Personal stream',
+  'Flux officiel documenté': 'Official documented stream',
+  'Dernière vérification réussie': 'Last check succeeded',
+  'Vérification du flux incertaine': 'Stream check uncertain',
+  'Informations': 'Information',
+  'Modifier le flux': 'Edit stream',
+  'Partager le flux': 'Share stream',
+  'Inconnu': 'Unknown',
+  'Inconnue': 'Unknown',
+  'Débit': 'Bitrate',
+  'Codec': 'Codec',
+  'Votes': 'Votes',
+  'Clics': 'Clicks',
+  'Copier l’adresse du flux': 'Copy stream address',
+  'Source :': 'Source:',
+  'Site officiel': 'Official website',
+  'Visualiseur': 'Visualizer',
+  'En veille': 'Standby',
+  'Signal réel': 'Live signal',
+  'Simulation': 'Simulation',
+  'Vers {time}': 'At {time}',
+  'Fermer': 'Close',
+  'Fermer la notification': 'Close notification',
+
+  'Choisissez votre ambiance': 'Choose your atmosphere',
+  'Aurora et les six thèmes d’origine sont inclus dans ce fichier.': 'Aurora and the six original themes are included in this file.',
+  'Navigation': 'Navigation',
+  '+ / -': '+ / -',
+  '1 / 2 / 3 / 4': '1 / 2 / 3 / 4',
+  '?': '?',
+  'A': 'A',
+  'F': 'F',
+  'M': 'M',
+  'N': 'N',
+  'R': 'R',
+  'S': 'S',
+  'T': 'T',
+  'X': 'X',
+  '↑ / ↓ ou J / K': '↑ / ↓ or J / K',
+  'Station précédente ou suivante': 'Previous or next station',
+  'Page préc. / Page suiv.': 'Page up / Page down',
+  'Saut de 10 stations': 'Jump 10 stations',
+  'Début / Fin': 'Home / End',
+  'Première ou dernière station': 'First or last station',
+  'Découvrir, favoris, historique, mes flux': 'Discover, favorites, history, my streams',
+  'Espace': 'Space',
+  'Lecture ou pause': 'Play or pause',
+  'Entrée': 'Enter',
+  'Écouter la station sélectionnée': 'Play the selected station',
+  'Arrêter le flux': 'Stop the stream',
+  'Volume par pas de 5': 'Volume in steps of 5',
+  'Couper ou réactiver le son': 'Mute or unmute',
+  'Ouvrir la minuterie': 'Open the timer',
+  'Recherche': 'Search',
+  'Activer la recherche': 'Activate search',
+  'G / Maj+G': 'G / Shift+G',
+  'Genre suivant ou précédent': 'Next or previous genre',
+  'C / Maj+C': 'C / Shift+C',
+  'Pays suivant ou précédent': 'Next or previous country',
+  'L / Maj+L': 'L / Shift+L',
+  'Langue suivante ou précédente': 'Next or previous language',
+  'Actualiser le catalogue': 'Refresh the catalog',
+  'Échap': 'Escape',
+  'Fermer ou réinitialiser': 'Close or reset',
+  'Favoris et flux': 'Favorites and streams',
+  'Ajouter la station sélectionnée': 'Add the selected station',
+  'Retirer la station sélectionnée': 'Remove the selected station',
+  'Ajouter un flux personnel': 'Add a personal stream',
+  'Double-clic': 'Double-click',
+  'Écouter une station': 'Listen to a station',
+  'Afficher cette aide': 'Show this help',
+  'Commandes et raccourcis': 'Controls and shortcuts',
+  'Toute l’application peut être pilotée sans souris.': 'The entire application can be controlled without a mouse.',
+  'Le visualiseur est une': 'The visualizer is a',
+  'simulation': 'simulation',
+  'par défaut. Activez « Signal audio réel » dans les réglages pour analyser les flux HTTPS qui autorisent CORS. Si le flux refuse cet accès, la lecture continue sans analyse et le mode reste identifié comme simulé.': 'by default. Enable “Live audio signal” in settings to analyze HTTPS streams that allow CORS. If the stream refuses access, playback continues without analysis and the mode remains identified as simulated.',
+  'Local ne veut pas dire hors ligne.': 'Local does not mean offline.',
+  'Le fichier et son catalogue intégré fonctionnent sans serveur web, mais les flux audio et le catalogue mondial nécessitent Internet. Selon le navigateur, le stockage local en': 'The file and its built-in catalog work without a web server, but audio streams and the worldwide catalog require Internet. Depending on the browser, local storage in',
+  'peut être temporaire. Exportez vos données pour les conserver.': 'may be temporary. Export your data to keep it.',
+  'Flux HTTPS seulement': 'HTTPS streams only',
+  'Réduit les lectures bloquées pour contenu mixte. Désactivez ce filtre pour afficher aussi les anciens flux HTTP.': 'Reduces playback blocked as mixed content. Disable this filter to also show older HTTP streams.',
+  'Signal audio réel (bêta)': 'Live audio signal (beta)',
+  'Appliqué à la prochaine lecture sur les flux HTTPS compatibles CORS. Sinon, le visualiseur simulé reste clairement identifié.': 'Applied on the next playback for CORS-compatible HTTPS streams. Otherwise, the simulated visualizer remains clearly identified.',
+  'Réduire les animations': 'Reduce animations',
+  'Désactive les mouvements décoratifs et les transitions non essentielles.': 'Disables decorative movement and non-essential transitions.',
+  'Sauvegarde complète': 'Full backup',
+  'Exportez les favoris, l’historique, les flux personnels et les réglages dans un fichier JSON. L’import fusionne les stations et ignore les doublons.': 'Export favorites, history, personal streams and settings to a JSON file. Import merges stations and ignores duplicates.',
+  'Exporter les données': 'Export data',
+  'Importer un JSON': 'Import JSON',
+  'Le stockage local est indisponible ou temporaire dans ce contexte. Exportez vos données avant de fermer le fichier.': 'Local storage is unavailable or temporary in this context. Export your data before closing the file.',
+  'Historique local': 'Local history',
+  '{count} entrée, limitée aux 50 dernières écoutes.': '{count} entry, limited to the last 50 listens.',
+  '{count} entrées, limitées aux 50 dernières écoutes.': '{count} entries, limited to the last 50 listens.',
+  'Effacer l’historique': 'Clear history',
+  'Catalogue fourni par': 'Catalog provided by',
+  '. Secours local :': '. Local fallback:',
+  ', URL relevées dans la documentation le 30 décembre 2026. La disponibilité des flux dépend de leurs diffuseurs. WebRadio Plus ne contourne aucun blocage réseau.': ', URLs documented on December 30, 2026. Stream availability depends on their broadcasters. WebRadio Plus does not bypass network restrictions.',
+  'Réglages et données locales': 'Settings and local data',
+  'Vos préférences restent dans ce navigateur. Aucun compte n’est nécessaire.': 'Your preferences stay in this browser. No account required.',
+  'Arrêt dans': 'Stopping in',
+  'Durée personnalisée': 'Custom duration',
+  'Minutes, de 1 à 720': 'Minutes, from 1 to 720',
+  'Programmer': 'Schedule',
+  'Annuler la minuterie': 'Cancel timer',
+  'La lecture s’arrêtera automatiquement à la fin du délai.': 'Playback will stop automatically when the delay ends.',
+  'Modifier mon flux': 'Edit my stream',
+  'Le flux sera enregistré uniquement dans ce navigateur et dans vos exports JSON.': 'The stream will be saved only in this browser and in your JSON exports.',
+  'Nom de la station *': 'Station name *',
+  'Ma radio': 'My radio',
+  'Adresse du flux *': 'Stream address *',
+  'URL HTTP ou HTTPS directe. Les listes PLS et M3U ne sont pas décodées par ce fichier.': 'Direct HTTP or HTTPS URL. PLS and M3U playlists are not decoded by this file.',
+  'Genres ou tags, séparés par des virgules': 'Genres or tags, separated by commas',
+  'rock, Québec, français': 'rock, Quebec, french',
+  'Site web facultatif': 'Optional website',
+  'N’ajoutez que des flux que vous avez le droit d’utiliser. Un flux HTTP peut être bloqué si cette page est servie en HTTPS. Le filtre HTTPS sera désactivé à l’enregistrement si nécessaire, avec une notification explicite.': 'Only add streams you are allowed to use. An HTTP stream may be blocked if this page is served over HTTPS. The HTTPS filter will be disabled on save if needed, with an explicit notification.',
+  'Annuler': 'Cancel',
+  'Enregistrer': 'Save',
+  'Ajouter le flux': 'Add stream',
+
+  'Mode local. Catalogue intégré prêt, lecture audio nécessitant Internet.': 'Local mode. Built-in catalog ready, audio playback requires Internet.',
+  'Connexion au catalogue Radio Browser…': 'Connecting to the Radio Browser catalog…',
+  'Recherche du catalogue Radio Browser…': 'Searching the Radio Browser catalog…',
+  'Catalogue mondial indisponible. Mode secours actif.': 'Worldwide catalog unavailable. Fallback mode active.',
+  'Vérifiez votre connexion puis réessayez. Vos favoris, vos flux personnels et votre historique restent disponibles.': 'Check your connection and try again. Your favorites, personal streams and history remain available.',
+  'Le catalogue en ligne est injoignable. Le catalogue intégré reste disponible.': 'The online catalog is unavailable. The built-in catalog remains available.',
+  'Analyseur incompatible, nouvelle tentative sans analyse…': 'Analyzer incompatible, retrying without analysis…',
+  'Lecture en pause.': 'Playback paused.',
+  'Mise en mémoire tampon du flux…': 'Buffering stream…',
+  'Le flux est terminé.': 'The stream has ended.',
+  'Lecture sans analyse réelle : le flux n’accepte pas le mode CORS requis. Le visualiseur reste simulé.': 'Playing without live analysis: the stream does not accept the required CORS mode. The visualizer remains simulated.',
+  'Flux incompatible avec l’analyseur, nouvelle tentative audio simple…': 'Stream incompatible with the analyzer, retrying with basic audio…',
+  'Lecture arrêtée.': 'Playback stopped.',
+  'Minuterie terminée. La lecture est arrêtée.': 'Timer finished. Playback has stopped.',
+  'Choisissez une durée entre 1 et 720 minutes.': 'Choose a duration between 1 and 720 minutes.',
+  'Copié dans le presse-papiers.': 'Copied to clipboard.',
+  'La copie automatique est indisponible dans ce contexte. Sélectionnez l’adresse affichée pour la copier manuellement.': 'Automatic copying is unavailable in this context. Select the displayed address to copy it manually.',
+  'Adresse du flux copiée.': 'Stream address copied.',
+  'Fichier trop volumineux': 'File too large',
+  'Format non reconnu': 'Unrecognized format',
+  'Fichier invalide. Utilisez un export JSON de WebRadio Plus, sans modifier sa structure.': 'Invalid file. Use a WebRadio Plus JSON export without changing its structure.',
+  'Cette station est déjà dans vos favoris.': 'This station is already in your favorites.',
+  'Cette station ne figure pas dans vos favoris.': 'This station is not in your favorites.',
+  'Sélectionnez d’abord une station.': 'Select a station first.',
+  'Aucun flux valide n’est associé à cette station.': 'No valid stream is associated with this station.',
+  'Ce flux n’utilise pas HTTPS. Désactivez le filtre dans les réglages pour tenter la lecture.': 'This stream does not use HTTPS. Disable the filter in settings to try playback.',
+  'Ce flux HTTP peut être bloqué dans une page sécurisée. Essayez une autre station ou modifiez le filtre HTTPS.': 'This HTTP stream may be blocked on a secure page. Try another station or change the HTTPS filter.',
+  'Le navigateur a bloqué la lecture. Cliquez à nouveau sur Lecture.': 'The browser blocked playback. Click Play again.',
+  'Le format de ce flux n’est pas pris en charge par ce navigateur.': 'This browser does not support the stream format.',
+  'Le flux ne répond pas dans le délai prévu. Essayez une autre station.': 'The stream did not respond in time. Try another station.',
+  'Impossible de lire ce flux. Il est peut-être hors ligne ou son serveur refuse la connexion.': 'Unable to play this stream. It may be offline or its server refuses the connection.',
+  'Donnez un nom et une adresse HTTP ou HTTPS valide au flux.': 'Give the stream a name and a valid HTTP or HTTPS address.',
+  'Le site web facultatif doit être une URL HTTP ou HTTPS valide.': 'The optional website must be a valid HTTP or HTTPS URL.',
+  'Le flux est invalide.': 'The stream is invalid.',
+  'Minuterie annulée.': 'Timer canceled.',
+  'Analyse réelle demandée à la prochaine lecture. Les flux incompatibles repartiront en audio simple.': 'Live analysis requested for the next playback. Incompatible streams will fall back to basic audio.',
+  'Visualiseur simulé rétabli pour les prochaines lectures.': 'Simulated visualizer restored for future playback.',
+  'Effacer tout l’historique d’écoute ? Cette action est locale et irréversible.': 'Clear all listening history? This local action cannot be undone.',
+  'Historique effacé.': 'History cleared.',
+  'Filtres réinitialisés.': 'Filters reset.',
+  'Stockage local indisponible ou temporaire. Exportez vos données avant de fermer ce fichier.': 'Local storage is unavailable or temporary. Export your data before closing this file.',
+  '{name} ajoutée aux favoris.': '{name} added to favorites.',
+  '{name} retirée des favoris.': '{name} removed from favorites.',
+  'Thème {name} appliqué.': '{name} theme applied.',
+  'Arrêt programmé dans {count} minute.': 'Stop scheduled in {count} minute.',
+  'Arrêt programmé dans {count} minutes.': 'Stop scheduled in {count} minutes.',
+  'Catalogue mondial chargé : {count} station.': 'Worldwide catalog loaded: {count} station.',
+  'Catalogue mondial chargé : {count} stations.': 'Worldwide catalog loaded: {count} stations.',
+  '{count} station chargée. Sélectionnez une station pour écouter.': '{count} station loaded. Select a station to listen.',
+  '{count} stations chargées. Sélectionnez une station pour écouter.': '{count} stations loaded. Select a station to listen.',
+  'Sauvegarde exportée : {favorites} favori(s), {custom} flux personnel(s).': 'Backup exported: {favorites} favorite(s), {custom} personal stream(s).',
+  'Import terminé : {favorites} favori(s) et {custom} flux nouveau(x). Les doublons ont été ignorés.': 'Import complete: {favorites} favorite(s) and {custom} new stream(s). Duplicates were ignored.',
+  'Écouter {name} avec WebRadio Plus Studio': 'Listen to {name} with WebRadio Plus Studio'
+};
+
+const MESSAGE_PATTERNS = [
+  [/^Connexion à (.+) avec analyse du signal…$/, 'Connecting to $1 with signal analysis…'],
+  [/^Connexion à (.+)…$/, 'Connecting to $1…'],
+  [/^En direct : (.+)$/, 'Live: $1'],
+  [/^(\d+) stations? chargées?\. Sélectionnez une station pour écouter\.$/, '$1 stations loaded. Select a station to listen.'],
+  [/^Catalogue mondial chargé : (\d+) stations?\.$/, 'Worldwide catalog loaded: $1 stations.'],
+  [/^Arrêt programmé dans (\d+) minutes\.$/, 'Stop scheduled in $1 minutes.'],
+  [/^(.+) ajoutée aux favoris\.$/, '$1 added to favorites.'],
+  [/^(.+) retirée des favoris\.$/, '$1 removed from favorites.'],
+  [/^Thème (.+) appliqué\.$/, '$1 theme applied.'],
+  [/^Sauvegarde exportée : (\d+) favori\(s\), (\d+) flux personnel\(s\)\.$/, 'Backup exported: $1 favorite(s), $2 personal stream(s).'],
+  [/^Import terminé : (\d+) favori\(s\) et (\d+) flux nouveau\(x\)\. Les doublons ont été ignorés\.$/, 'Import complete: $1 favorite(s) and $2 new stream(s). Duplicates were ignored.'],
+  [/^Supprimer « (.+) » de Mes flux \? Il sera aussi retiré des favoris et de l’historique\.$/, 'Delete “$1” from My streams? It will also be removed from favorites and history.'],
+  [/^(.+) (modifié|ajouté)\. Le filtre HTTPS a été désactivé pour afficher ce flux HTTP\. La lecture a été arrêtée, car l’adresse du flux a changé\.$/, '$1 updated. The HTTPS filter was disabled to show this HTTP stream. Playback stopped because the stream address changed.'],
+  [/^(.+) (modifié|ajouté)\. Le filtre HTTPS a été désactivé pour afficher ce flux HTTP\.$/, '$1 updated. The HTTPS filter was disabled to show this HTTP stream.'],
+  [/^(.+) (modifié|ajouté)\. La lecture a été arrêtée, car l’adresse du flux a changé\.$/, '$1 updated. Playback stopped because the stream address changed.'],
+  [/^(.+) (modifié|ajouté)\.$/, '$1 saved.'],
+  [/^(.+) supprimé de vos flux personnels\.$/, '$1 deleted from your personal streams.'],
+  [/^Écouter (.+) avec WebRadio Plus Studio$/, 'Listen to $1 with WebRadio Plus Studio']
+];
+
+function normalizeLanguage(value) {
+  return value === 'en' ? 'en' : 'fr';
+}
+
+function localeTag() {
+  return activeLanguage === 'en' ? 'en-CA' : 'fr-CA';
+}
+
+function t(text, variables = {}) {
+  const source = String(text === null || text === undefined ? '' : text);
+  const translated = activeLanguage === 'en' ? (EN_TRANSLATIONS[source] || source) : source;
+  return translated.replace(/\{(\w+)\}/g, (match, key) => Object.prototype.hasOwnProperty.call(variables, key) ? String(variables[key]) : match);
+}
+
+function plural(count, singular, pluralForm) {
+  const numeric = Number(count) || 0;
+  const usePlural = activeLanguage === 'en' ? numeric !== 1 : numeric > 1;
+  return t(usePlural ? pluralForm : singular, { count: numeric });
+}
+
+function translateMessage(message) {
+  const value = String(message === null || message === undefined ? '' : message);
+  if (activeLanguage === 'fr') return value;
+  const exact = Object.prototype.hasOwnProperty.call(EN_TRANSLATIONS, value) ? EN_TRANSLATIONS[value] : value;
+  if (exact !== value) return exact;
+  for (const [pattern, replacement] of MESSAGE_PATTERNS) {
+    if (pattern.test(value)) return value.replace(pattern, replacement);
+  }
+  return value;
+}
+
+const STATIC_TEXT_MAP = [
+  ['.brand-version', 'Studio · version 3.0'],
+  ['.search-wrap .sr-only', 'Rechercher une station'],
+  ['[data-tab="discover"] .nav-label', 'Découvrir'],
+  ['[data-tab="favorites"] .nav-label', 'Favoris'],
+  ['[data-tab="history"] .nav-label', 'Historique'],
+  ['[data-tab="custom"] .nav-label', 'Mes flux'],
+  ['.side-title-text', 'Genres rapides'],
+  ['.shortcut-card strong', 'Commande au clavier'],
+  ['.shortcut-prefix', 'Appuyez sur'],
+  ['.shortcut-suffix', 'pour afficher tous les raccourcis.'],
+  ['.shortcut-card .text-btn', 'Ouvrir l’aide'],
+  ['.source-link-text', 'Données ouvertes Radio Browser'],
+  ['.filter-grid .select-wrap:nth-child(1) .sr-only', 'Genre'],
+  ['.filter-grid .select-wrap:nth-child(2) .sr-only', 'Pays'],
+  ['.filter-grid .select-wrap:nth-child(3) .sr-only', 'Langue'],
+  ['.filter-grid .select-wrap:nth-child(4) .sr-only', 'Tri'],
+  ['.https-label', 'HTTPS seulement'],
+  ['#reset-filters', 'Réinitialiser les filtres'],
+  ['.studio-kicker', 'Studio d’écoute'],
+  ['.visualizer-label > span:first-child', 'Visualiseur'],
+  ['.studio-column > .details-note', 'Les titres des chansons ne sont pas affichés, car tous les flux n’exposent pas leurs métadonnées ICY au navigateur.']
+];
+
+const STATIC_ATTR_MAP = [
+  ['.brand', 'aria-label', 'WebRadio Plus Studio, accueil'],
+  ['#search-input', 'placeholder', 'Rechercher une station, un genre, un pays…'],
+  ['.header-actions [data-action="timer"]', 'aria-label', 'Minuterie d’arrêt (T)'],
+  ['.header-actions [data-action="timer"]', 'title', 'Minuterie (T)'],
+  ['.header-actions [data-action="themes"]', 'aria-label', 'Choisir un thème'],
+  ['.header-actions [data-action="themes"]', 'title', 'Thèmes'],
+  ['.header-actions [data-action="settings"]', 'aria-label', 'Réglages et sauvegarde'],
+  ['.header-actions [data-action="settings"]', 'title', 'Réglages'],
+  ['.header-actions [data-action="help"]', 'aria-label', 'Aide et raccourcis (?)'],
+  ['.header-actions [data-action="help"]', 'title', 'Aide (?)'],
+  ['.nav-panel', 'aria-label', 'Navigation principale'],
+  ['.mobile-nav', 'aria-label', 'Navigation mobile'],
+  ['.filters', 'aria-label', 'Filtres du catalogue'],
+  ['#genre-filter', 'aria-label', 'Filtrer par genre'],
+  ['#country-filter', 'aria-label', 'Filtrer par pays'],
+  ['#language-filter', 'aria-label', 'Filtrer par langue'],
+  ['#sort-filter', 'aria-label', 'Trier les stations'],
+  ['.list-actions [data-action="add-custom"]', 'aria-label', 'Ajouter un flux personnel (N)'],
+  ['.list-actions [data-action="add-custom"]', 'title', 'Ajouter un flux (N)'],
+  ['#refresh-button', 'aria-label', 'Actualiser le catalogue (R)'],
+  ['#refresh-button', 'title', 'Actualiser (R)'],
+  ['.view-switch', 'aria-label', 'Mode d’affichage'],
+  ['[data-view="list"]', 'aria-label', 'Vue liste'],
+  ['[data-view="list"]', 'title', 'Vue liste'],
+  ['[data-view="grid"]', 'aria-label', 'Vue grille'],
+  ['[data-view="grid"]', 'title', 'Vue grille'],
+  ['#station-list', 'aria-label', 'Liste des stations'],
+  ['.studio-controls [data-action="previous"]', 'aria-label', 'Station précédente'],
+  ['.studio-controls [data-action="next"]', 'aria-label', 'Station suivante'],
+  ['#station-details', 'aria-label', 'Informations sur la station'],
+  ['.player-wrap', 'aria-label', 'Lecteur audio'],
+  ['.player-controls [data-action="previous"]', 'aria-label', 'Précédente'],
+  ['.player-controls [data-action="stop"]', 'aria-label', 'Arrêter (S)'],
+  ['.player-controls [data-action="stop"]', 'title', 'Arrêter (S)'],
+  ['.player-controls [data-action="toggle-play"]', 'title', 'Espace : lecture ou pause'],
+  ['.player-controls [data-action="next"]', 'aria-label', 'Suivante'],
+  ['.player-controls [data-action="player-favorite"]', 'title', 'Favori (A)'],
+  ['#volume-slider', 'aria-label', 'Volume'],
+  ['#player-timer', 'title', 'Minuterie d’arrêt']
+];
+
+function applyStaticLanguage() {
+  if (typeof document === 'undefined') return;
+  document.documentElement.lang = activeLanguage;
+  document.documentElement.dataset.language = activeLanguage;
+  const description = document.querySelector('meta[name="description"]');
+  if (description) description.setAttribute('content', t('WebRadio Plus Studio, lecteur de radios en direct autonome, avec catalogue Radio Browser, favoris, historique et flux personnels.'));
+  for (const [selector, key] of STATIC_TEXT_MAP) {
+    $$(selector).forEach(element => { element.textContent = t(key); });
+  }
+  for (const [selector, attribute, key] of STATIC_ATTR_MAP) {
+    $$(selector).forEach(element => element.setAttribute(attribute, t(key)));
+  }
+  const languageButton = $('#language-toggle');
+  if (languageButton) {
+    const actionKey = activeLanguage === 'fr' ? 'Passer l’interface en anglais' : 'Passer l’interface en français';
+    languageButton.dataset.active = activeLanguage;
+    languageButton.setAttribute('aria-label', t(actionKey));
+    languageButton.title = t(actionKey);
+  }
+}
+
+function setLanguage(language, persist = true) {
+  const next = normalizeLanguage(language);
+  const changed = next !== activeLanguage;
+  activeLanguage = next;
+  if (persist) {
+    writeRaw('webradioplus_language', next);
+    saveSettings();
+  }
+  renderAll();
+  if (state.modal) renderModal();
+  if (changed && persist) notify(t(next === 'en' ? 'Interface passée en anglais.' : 'Interface passée en français.'), 'success', 2600);
+}
+
+function toggleLanguage() {
+  setLanguage(activeLanguage === 'fr' ? 'en' : 'fr');
+}
 const GENRES = [
   { value: '', label: 'Tous les genres' }, { value: 'pop', label: 'Pop' },
   { value: 'rock', label: 'Rock' }, { value: 'jazz', label: 'Jazz' },
@@ -988,7 +1567,7 @@ function normalizeStation(value) {
   const lastcheck = Number(value.lastcheckok);
   return {
     stationuuid,
-    name: textValue(value.name, 200) || 'Station sans nom',
+    name: textValue(value.name, 200) || t('Station sans nom'),
     url_resolved: stream,
     url: safeHttpUrl(value.url) || stream,
     homepage: safeHttpUrl(value.homepage),
@@ -1121,7 +1700,8 @@ function saveSettings() {
     httpsOnly: state.httpsOnly,
     analyser: state.analyserEnabled,
     reduceMotion: state.reduceMotion,
-    view: state.view
+    view: state.view,
+    language: activeLanguage
   });
 }
 
@@ -1142,7 +1722,7 @@ function icon(name, className = '') {
 }
 
 function formatNumber(value) {
-  return new Intl.NumberFormat('fr-CA').format(numberValue(value));
+  return new Intl.NumberFormat(localeTag()).format(numberValue(value));
 }
 
 function foldText(value) {
@@ -1152,15 +1732,15 @@ function foldText(value) {
 
 function formatRelativeTime(value) {
   const timestamp = new Date(value).getTime();
-  if (!Number.isFinite(timestamp) || timestamp <= 0) return 'Date inconnue';
+  if (!Number.isFinite(timestamp) || timestamp <= 0) return t('Date inconnue');
   const seconds = Math.round((timestamp - Date.now()) / 1000);
   const absolute = Math.abs(seconds);
-  const formatter = new Intl.RelativeTimeFormat('fr', { numeric: 'auto' });
+  const formatter = new Intl.RelativeTimeFormat(localeTag(), { numeric: 'auto' });
   if (absolute < 60) return formatter.format(seconds, 'second');
   if (absolute < 3600) return formatter.format(Math.round(seconds / 60), 'minute');
   if (absolute < 86400) return formatter.format(Math.round(seconds / 3600), 'hour');
   if (absolute < 2592000) return formatter.format(Math.round(seconds / 86400), 'day');
-  return new Date(timestamp).toLocaleDateString('fr-CA');
+  return new Date(timestamp).toLocaleDateString(localeTag());
 }
 
 function initials(name) {
@@ -1232,7 +1812,7 @@ function filterStations(list, criteria) {
 
 function sortStations(list, sort) {
   return [...list].sort((a, b) => {
-    if (sort === 'name') return String(a.name || '').localeCompare(String(b.name || ''), 'fr', { sensitivity: 'base' });
+    if (sort === 'name') return String(a.name || '').localeCompare(String(b.name || ''), localeTag(), { sensitivity: 'base' });
     if (sort === 'clickcount') return numberValue(b.clickcount) - numberValue(a.clickcount);
     if (sort === 'changetimestamp') return String(b.lastchangetime || '').localeCompare(String(a.lastchangetime || ''));
     return numberValue(b.votes) - numberValue(a.votes);
@@ -1444,23 +2024,24 @@ function stationItemHtml(station, index) {
   const historyEntry = state.tab === 'history' ? state.history.find(entry => entry.station.stationuuid === station.stationuuid) : null;
   const tags = stationTags(station, 2);
   const classes = ['station-row', selected ? 'selected' : '', current ? 'current' : ''].filter(Boolean).join(' ');
-  const playLabel = playing ? `Mettre en pause ${station.name}` : `Écouter ${station.name}`;
+  const playLabel = playing ? t('Mettre en pause {name}', { name: station.name }) : t('Écouter {name}', { name: station.name });
   const playIcon = loading ? icon('refresh', 'spin') : playing ? icon('pause') : icon('play');
   const commonData = `data-index="${index}" data-id="${escapeHtml(station.stationuuid)}" role="option" aria-selected="${selected}" tabindex="${selected ? '0' : '-1'}"`;
-  const favoriteButton = `<button type="button" class="icon-btn small favorite-button ${favorite ? 'favorite-active' : ''}" data-action="favorite" data-id="${escapeHtml(station.stationuuid)}" aria-label="${favorite ? 'Retirer des favoris' : 'Ajouter aux favoris'}" title="${favorite ? 'Retirer des favoris' : 'Ajouter aux favoris'}">${icon('star')}</button>`;
+  const favoriteLabel = escapeHtml(t(favorite ? 'Retirer des favoris' : 'Ajouter aux favoris'));
+  const favoriteButton = `<button type="button" class="icon-btn small favorite-button ${favorite ? 'favorite-active' : ''}" data-action="favorite" data-id="${escapeHtml(station.stationuuid)}" aria-label="${favoriteLabel}" title="${favoriteLabel}">${icon('star')}</button>`;
   const playButton = `<button type="button" class="icon-btn play-button ${playing ? 'playing' : ''}" data-action="play" data-id="${escapeHtml(station.stationuuid)}" aria-label="${escapeHtml(playLabel)}" title="${escapeHtml(playLabel)}">${playIcon}</button>`;
-  const customButtons = state.tab === 'custom' ? `<button type="button" class="icon-btn small" data-action="edit-custom" data-id="${escapeHtml(station.stationuuid)}" aria-label="Modifier ${escapeHtml(station.name)}">${icon('edit')}</button><button type="button" class="icon-btn small" data-action="delete-custom" data-id="${escapeHtml(station.stationuuid)}" aria-label="Supprimer ${escapeHtml(station.name)}">${icon('trash')}</button>` : '';
+  const customButtons = state.tab === 'custom' ? `<button type="button" class="icon-btn small" data-action="edit-custom" data-id="${escapeHtml(station.stationuuid)}" aria-label="${escapeHtml(t('Modifier {name}', { name: station.name }))}">${icon('edit')}</button><button type="button" class="icon-btn small" data-action="delete-custom" data-id="${escapeHtml(station.stationuuid)}" aria-label="${escapeHtml(t('Supprimer {name}', { name: station.name }))}">${icon('trash')}</button>` : '';
 
   if (state.view === 'grid') {
     return `<div class="station-card ${selected ? 'selected' : ''} ${current ? 'current' : ''}" ${commonData}>
       <div class="card-art-wrap">
         ${artworkHtml(station, 'card')}
-        <button type="button" class="icon-btn small card-favorite ${favorite ? 'favorite-active' : ''}" data-action="favorite" data-id="${escapeHtml(station.stationuuid)}" aria-label="${favorite ? 'Retirer des favoris' : 'Ajouter aux favoris'}">${icon('star')}</button>
+        <button type="button" class="icon-btn small card-favorite ${favorite ? 'favorite-active' : ''}" data-action="favorite" data-id="${escapeHtml(station.stationuuid)}" aria-label="${favoriteLabel}">${icon('star')}</button>
         <button type="button" class="primary-btn card-play" data-action="play" data-id="${escapeHtml(station.stationuuid)}" aria-label="${escapeHtml(playLabel)}">${playIcon}</button>
       </div>
       <div class="card-copy">
         <div class="card-title-line"><div class="station-name clamp-1" title="${escapeHtml(station.name)}">${escapeHtml(station.name)}</div>${playing ? '<span class="status-dot playing"></span>' : ''}</div>
-        <div class="card-meta"><span class="clamp-1">${escapeHtml(station.country || 'Pays inconnu')}</span><span>${escapeHtml(station.bitrate ? `${station.bitrate} kbit/s` : station.codec || 'Direct')}</span></div>
+        <div class="card-meta"><span class="clamp-1">${escapeHtml(station.country || t('Pays inconnu'))}</span><span>${escapeHtml(station.bitrate ? `${station.bitrate} kbit/s` : (station.codec || t('Direct')))}</span></div>
         <div class="card-footer"><div class="station-tags">${tags.map(tag => `<span class="chip clamp-1">${escapeHtml(tag)}</span>`).join('')}</div>${customButtons}</div>
       </div>
     </div>`;
@@ -1471,41 +2052,41 @@ function stationItemHtml(station, index) {
     ${artworkHtml(station, 'row')}
     <div class="station-main">
       <div class="station-name-line"><div class="station-name clamp-1" title="${escapeHtml(station.name)}">${escapeHtml(station.name)}</div>${playing ? '<span class="status-dot playing"></span>' : ''}${station.hls === 1 ? '<span class="chip">HLS</span>' : ''}</div>
-      <div class="station-meta"><span class="clamp-1">${escapeHtml([station.country, station.state].filter(Boolean).join(' · ') || 'Pays inconnu')}</span><span>•</span><span>${escapeHtml(station.bitrate ? `${station.bitrate} kbit/s` : station.codec || 'Débit inconnu')}</span></div>
+      <div class="station-meta"><span class="clamp-1">${escapeHtml([station.country, station.state].filter(Boolean).join(' · ') || t('Pays inconnu'))}</span><span>•</span><span>${escapeHtml(station.bitrate ? `${station.bitrate} kbit/s` : (station.codec || t('Débit inconnu')))}</span></div>
       <div class="station-tags">${historyEntry ? `<span class="chip">${icon('clock', 'sm')}${escapeHtml(formatRelativeTime(historyEntry.playedAt))}</span>` : tags.map(tag => `<span class="chip clamp-1">${escapeHtml(tag)}</span>`).join('')}</div>
     </div>
-    <div class="station-votes">${formatNumber(station.votes)}<small>votes</small></div>
+    <div class="station-votes">${formatNumber(station.votes)}<small>${escapeHtml(t('votes'))}</small></div>
     <div class="station-actions">${customButtons}${favoriteButton}${playButton}</div>
   </div>`;
 }
 
 function emptyStateHtml() {
-  let title = 'Aucune station ne correspond';
-  let description = 'Modifiez votre recherche ou réinitialisez les filtres.';
+  let title = t('Aucune station ne correspond');
+  let description = t('Modifiez votre recherche ou réinitialisez les filtres.');
   let iconName = 'search';
   if (state.tab === 'favorites' && !state.favorites.length) {
-    title = 'Aucun favori pour le moment';
-    description = 'Cliquez sur l’étoile d’une station pour la retrouver ici, même après avoir fermé le fichier.';
+    title = t('Aucun favori pour le moment');
+    description = t('Cliquez sur l’étoile d’une station pour la retrouver ici, même après avoir fermé le fichier.');
     iconName = 'star';
   } else if (state.tab === 'history' && !state.history.length) {
-    title = 'Votre historique est vide';
-    description = 'Lancez une station. Elle apparaîtra ici après le début réel de la lecture.';
+    title = t('Votre historique est vide');
+    description = t('Lancez une station. Elle apparaîtra ici après le début réel de la lecture.');
     iconName = 'history';
   } else if (state.tab === 'custom' && !state.customStations.length) {
-    title = 'Ajoutez votre première fréquence';
-    description = 'Enregistrez une adresse MP3, AAC ou HLS compatible avec votre navigateur. Le flux reste sur cet appareil.';
+    title = t('Ajoutez votre première fréquence');
+    description = t('Enregistrez une adresse MP3, AAC ou HLS compatible avec votre navigateur. Le flux reste sur cet appareil.');
     iconName = 'folder';
   } else if (state.catalogMode === 'fallback' && (state.query || state.country || state.genre || state.language)) {
-    description = `Le catalogue intégré est limité à ${FALLBACK_STATIONS.length} flux Radio France. Pour une recherche mondiale, notamment au Canada, essayez le catalogue en ligne ou ajoutez votre propre flux.`;
+    description = t('Le catalogue intégré est limité à {count} flux Radio France. Pour une recherche mondiale, notamment au Canada, essayez le catalogue en ligne ou ajoutez votre propre flux.', { count: FALLBACK_STATIONS.length });
     iconName = 'wifi';
   }
   return `<div class="empty-state">
     <div class="empty-icon">${icon(iconName)}</div><h3>${escapeHtml(title)}</h3><p>${escapeHtml(description)}</p>
     <div class="empty-actions">
-      ${state.tab === 'custom' && !state.customStations.length ? `<button type="button" class="primary-btn" data-action="add-custom">${icon('plus')}Ajouter un flux</button>` : ''}
-      ${state.catalogMode === 'fallback' && state.tab === 'discover' ? `<button type="button" class="primary-btn" data-action="online">${icon('wifi')}Essayer le catalogue en ligne</button>` : ''}
-      <button type="button" class="secondary-btn" data-action="reset">${icon('refresh')}Réinitialiser</button>
-      ${state.tab !== 'discover' ? `<button type="button" class="secondary-btn" data-action="discover">${icon('globe')}Découvrir</button>` : ''}
+      ${state.tab === 'custom' && !state.customStations.length ? `<button type="button" class="primary-btn" data-action="add-custom">${icon('plus')}${escapeHtml(t('Ajouter un flux'))}</button>` : ''}
+      ${state.catalogMode === 'fallback' && state.tab === 'discover' ? `<button type="button" class="primary-btn" data-action="online">${icon('wifi')}${escapeHtml(t('Essayer le catalogue en ligne'))}</button>` : ''}
+      <button type="button" class="secondary-btn" data-action="reset">${icon('refresh')}${escapeHtml(t('Réinitialiser'))}</button>
+      ${state.tab !== 'discover' ? `<button type="button" class="secondary-btn" data-action="discover">${icon('globe')}${escapeHtml(t('Découvrir'))}</button>` : ''}
     </div>
   </div>`;
 }
@@ -1518,8 +2099,8 @@ function renderStations() {
   list.classList.toggle('grid-view', state.view === 'grid');
   list.innerHTML = displayed.length ? displayed.map(stationItemHtml).join('') : emptyStateHtml();
   const titles = { discover: 'Stations', favorites: 'Mes favoris', history: 'Historique d’écoute', custom: 'Mes flux personnels' };
-  $('#list-title').textContent = titles[state.tab];
-  $('#list-subtitle').textContent = `${displayed.length} sur ${visible.length} · double-clic pour écouter`;
+  $('#list-title').textContent = t(titles[state.tab]);
+  $('#list-subtitle').textContent = t('{displayed} sur {total} · double-clic pour écouter', { displayed: displayed.length, total: visible.length });
   $('#loading-track').hidden = !state.loading;
   $('#refresh-button').disabled = state.loading;
   $('#refresh-button').innerHTML = icon('refresh', state.loading ? 'spin' : '');
@@ -1528,7 +2109,8 @@ function renderStations() {
   footer.hidden = state.visibleCount >= visible.length || !visible.length;
   if (!footer.hidden) {
     const remaining = Math.min(PAGE_SIZE, visible.length - state.visibleCount);
-    footer.innerHTML = `<button type="button" class="secondary-btn" data-action="more">${icon('plus')}Afficher ${remaining} station${remaining > 1 ? 's' : ''} de plus</button>`;
+    const label = plural(remaining, 'Afficher {count} station de plus', 'Afficher {count} stations de plus');
+    footer.innerHTML = `<button type="button" class="secondary-btn" data-action="more">${icon('plus')}${escapeHtml(label)}</button>`;
   } else footer.innerHTML = '';
 }
 
@@ -1541,31 +2123,42 @@ function renderNav() {
     else button.removeAttribute('aria-current');
   });
   $$('[data-count]').forEach(element => { element.textContent = counts[element.dataset.count] ?? 0; });
-  $$('[data-stat="favorites"]').forEach(element => { element.textContent = `${counts.favorites} favori${counts.favorites > 1 ? 's' : ''}`; });
-  $$('[data-stat="history"]').forEach(element => { element.textContent = `${counts.history} écoute${counts.history > 1 ? 's' : ''}`; });
+  $$('[data-stat="favorites"]').forEach(element => { element.textContent = plural(counts.favorites, '{count} favori', '{count} favoris'); });
+  $$('[data-stat="history"]').forEach(element => { element.textContent = plural(counts.history, '{count} écoute', '{count} écoutes'); });
   $$('[data-stat="visible"]').forEach(element => {
     const count = getVisibleStations().length;
-    element.textContent = `${count} station${count > 1 ? 's' : ''}`;
+    element.textContent = plural(count, '{count} station', '{count} stations');
   });
 }
 
 function renderHero() {
   const content = {
     discover: state.catalogMode === 'fallback'
-      ? { eyebrow: 'Mode autonome', title: 'Votre radio, sans serveur.', description: `${FALLBACK_STATIONS.length} flux Radio France sont intégrés. Ajoutez vos propres adresses ou tentez le catalogue mondial. La lecture audio nécessite Internet.` }
+      ? { eyebrow: 'Mode autonome', title: 'Votre radio, sans serveur.', description: '{count} flux Radio France sont intégrés. Ajoutez vos propres adresses ou tentez le catalogue mondial. La lecture audio nécessite Internet.' }
       : { eyebrow: 'Radio en direct, sans friction', title: 'Le monde en direct.', description: 'Explorez le catalogue ouvert Radio Browser et trouvez votre prochaine fréquence.' },
     favorites: { eyebrow: 'Votre bibliothèque', title: 'Vos favoris, au même endroit.', description: 'Retrouvez vos stations enregistrées et exportez-les dans un fichier JSON.' },
     history: { eyebrow: 'Vos écoutes récentes', title: 'Reprenez où vous étiez.', description: 'Les 50 dernières stations écoutées sont conservées uniquement sur cet appareil.' },
     custom: { eyebrow: 'Votre catalogue personnel', title: 'Vos flux, vos règles.', description: 'Ajoutez, modifiez et exportez vos propres adresses de radio. Aucun compte n’est nécessaire.' }
   }[state.tab];
-  $('#hero-eyebrow span').textContent = content.eyebrow;
-  $('#hero-title').textContent = content.title;
-  $('#hero-description').textContent = content.description;
+  const variables = { count: FALLBACK_STATIONS.length };
+  $('#hero-eyebrow span').textContent = t(content.eyebrow, variables);
+  $('#hero-title').textContent = t(content.title, variables);
+  $('#hero-description').textContent = t(content.description, variables);
   const quick = $('#genre-quick');
-  quick.innerHTML = GENRES.slice(1, 9).map(item => `<button type="button" class="nav-item ${state.genre === item.value ? 'active' : ''}" data-action="quick-genre" data-genre="${escapeHtml(item.value)}"><span class="genre-dot"></span><span class="nav-label">${escapeHtml(item.label)}</span>${state.genre === item.value ? icon('chevron-right', 'sm') : ''}</button>`).join('');
+  quick.innerHTML = GENRES.slice(1, 9).map(item => `<button type="button" class="nav-item ${state.genre === item.value ? 'active' : ''}" data-action="quick-genre" data-genre="${escapeHtml(item.value)}"><span class="genre-dot"></span><span class="nav-label">${escapeHtml(t(item.label))}</span>${state.genre === item.value ? icon('chevron-right', 'sm') : ''}</button>`).join('');
+}
+
+function fillSelect(id, items) {
+  const select = document.getElementById(id);
+  if (!select) return;
+  select.innerHTML = items.map(item => `<option value="${escapeHtml(item.value)}">${escapeHtml(t(item.label))}</option>`).join('');
 }
 
 function renderFilters() {
+  fillSelect('genre-filter', GENRES);
+  fillSelect('country-filter', COUNTRIES);
+  fillSelect('language-filter', LANGUAGES);
+  fillSelect('sort-filter', SORTS);
   const values = { 'genre-filter': state.genre, 'country-filter': state.country, 'language-filter': state.language, 'sort-filter': state.sort, 'search-input': state.query };
   for (const [id, value] of Object.entries(values)) {
     const element = document.getElementById(id);
@@ -1574,10 +2167,13 @@ function renderFilters() {
   $('#https-toggle').setAttribute('aria-checked', String(state.httpsOnly));
   $('#reset-filters').hidden = !(state.query || state.genre || state.country || state.language || state.sort !== 'votes');
   const updated = $('#last-updated');
-  if (state.loading) updated.textContent = 'Recherche du catalogue mondial en cours…';
-  else if (state.catalogMode === 'online' && state.lastUpdated) updated.textContent = `Catalogue mondial actualisé à ${new Date(state.lastUpdated).toLocaleTimeString('fr-CA', { hour: '2-digit', minute: '2-digit' })}${state.apiHost ? ` · ${state.apiHost}` : ''}`;
-  else if (state.loadError) updated.textContent = 'Catalogue intégré de secours · recherche mondiale indisponible';
-  else updated.textContent = 'URL Radio France relevées dans la documentation le 30 décembre 2026';
+  if (state.loading) updated.textContent = t('Recherche du catalogue mondial en cours…');
+  else if (state.catalogMode === 'online' && state.lastUpdated) {
+    const time = new Date(state.lastUpdated).toLocaleTimeString(localeTag(), { hour: '2-digit', minute: '2-digit' });
+    const host = state.apiHost ? t(' · {host}', { host: state.apiHost }) : '';
+    updated.textContent = t('Catalogue mondial actualisé à {time}{host}', { time, host });
+  } else if (state.loadError) updated.textContent = t('Catalogue intégré de secours · recherche mondiale indisponible');
+  else updated.textContent = t('URL Radio France relevées dans la documentation le 30 décembre 2026');
 }
 
 function renderCatalog() {
@@ -1587,16 +2183,16 @@ function renderCatalog() {
   dot.className = 'status-dot';
   if (state.loading || state.catalogMode === 'loading') {
     dot.classList.add('loading');
-    label.textContent = 'Connexion…';
-    status.title = 'Recherche Radio Browser en cours';
+    label.textContent = t('Connexion…');
+    status.title = t('Recherche Radio Browser en cours');
   } else if (state.catalogMode === 'online') {
     dot.classList.add('online');
-    label.textContent = 'Catalogue mondial';
-    status.title = state.apiHost ? `Serveur ${state.apiHost}` : 'Catalogue Radio Browser';
+    label.textContent = t('Catalogue mondial');
+    status.title = state.apiHost ? t('Serveur {host}', { host: state.apiHost }) : t('Catalogue Radio Browser');
   } else {
     dot.classList.add(state.loadError ? 'error' : 'fallback');
-    label.textContent = state.loadError ? 'Catalogue secours' : 'Mode secours';
-    status.title = 'Catalogue intégré limité';
+    label.textContent = t(state.loadError ? 'Catalogue secours' : 'Mode secours');
+    status.title = t('Catalogue intégré limité');
   }
 
   const banner = $('#catalog-banner');
@@ -1609,26 +2205,28 @@ function renderCatalog() {
   banner.hidden = false;
   if (state.loading || state.catalogMode === 'loading') {
     banner.classList.add('loading');
-    banner.innerHTML = `${icon('refresh', 'spin')}<div class="banner-copy"><strong>Connexion au catalogue Radio Browser.</strong><br>Les ${FALLBACK_STATIONS.length} stations intégrées restent utilisables pendant la recherche.</div>`;
+    banner.innerHTML = `${icon('refresh', 'spin')}<div class="banner-copy"><strong>${escapeHtml(t('Connexion au catalogue Radio Browser.'))}</strong><br>${escapeHtml(t('Les {count} stations intégrées restent utilisables pendant la recherche.', { count: FALLBACK_STATIONS.length }))}</div>`;
   } else if (state.loadError) {
-    banner.innerHTML = `${icon('alert', 'warn')}<div class="banner-copy"><strong>Catalogue en ligne injoignable.</strong><br>Les résultats affichés viennent du catalogue intégré limité, pas d’une recherche mondiale. ${escapeHtml(state.loadError)}</div><div class="banner-actions"><button type="button" class="secondary-btn" data-action="online">${icon('refresh', 'sm')}Réessayer</button><button type="button" class="secondary-btn" data-action="add-custom">${icon('plus', 'sm')}Ajouter un flux</button></div>`;
+    banner.innerHTML = `${icon('alert', 'warn')}<div class="banner-copy"><strong>${escapeHtml(t('Catalogue en ligne injoignable.'))}</strong><br>${escapeHtml(t('Les résultats affichés viennent du catalogue intégré limité, pas d’une recherche mondiale.'))} ${escapeHtml(translateMessage(state.loadError))}</div><div class="banner-actions"><button type="button" class="secondary-btn" data-action="online">${icon('refresh', 'sm')}${escapeHtml(t('Réessayer'))}</button><button type="button" class="secondary-btn" data-action="add-custom">${icon('plus', 'sm')}${escapeHtml(t('Ajouter un flux'))}</button></div>`;
   } else {
-    banner.innerHTML = `${icon('wifi', 'warn')}<div class="banner-copy"><strong>Mode local autonome.</strong><br>${FALLBACK_STATIONS.length} stations Radio France sont intégrées. Le catalogue mondial, dont le Canada, demande un essai réseau que l’ouverture en <span class="mono">file://</span> peut bloquer. Les flux audio nécessitent Internet.</div><div class="banner-actions"><button type="button" class="secondary-btn" data-action="online">${icon('wifi', 'sm')}Essayer en ligne</button><button type="button" class="secondary-btn" data-action="add-custom">${icon('plus', 'sm')}Ajouter un flux</button></div>`;
+    const localText = escapeHtml(t('{count} stations Radio France sont intégrées. Le catalogue mondial, dont le Canada, demande un essai réseau que l’ouverture en file:// peut bloquer. Les flux audio nécessitent Internet.', { count: FALLBACK_STATIONS.length })).replace('file://', '<span class="mono">file://</span>');
+    banner.innerHTML = `${icon('wifi', 'warn')}<div class="banner-copy"><strong>${escapeHtml(t('Mode local autonome.'))}</strong><br>${localText}</div><div class="banner-actions"><button type="button" class="secondary-btn" data-action="online">${icon('wifi', 'sm')}${escapeHtml(t('Essayer en ligne'))}</button><button type="button" class="secondary-btn" data-action="add-custom">${icon('plus', 'sm')}${escapeHtml(t('Ajouter un flux'))}</button></div>`;
   }
 }
 
 function playbackLabel() {
-  return {
+  return t({
     idle: 'Prêt', loading: 'Connexion', playing: 'En direct', paused: 'En pause', error: 'Flux indisponible'
-  }[state.playbackState] || 'Prêt';
+  }[state.playbackState] || 'Prêt');
 }
 
 function renderPlayer() {
   const station = getPlayerStation();
+  const statusMessage = translateMessage(state.statusMessage);
   $('#player-artwork').innerHTML = artworkHtml(station, 'player');
-  $('#player-title').textContent = station ? station.name : 'Sélectionnez une station';
-  $('#player-status').textContent = state.statusMessage;
-  $('#player-status').title = state.statusMessage;
+  $('#player-title').textContent = station ? station.name : t('Sélectionnez une station');
+  $('#player-status').textContent = statusMessage;
+  $('#player-status').title = statusMessage;
   $('#player-state').textContent = playbackLabel();
   const dot = $('#player-dot');
   dot.className = 'status-dot';
@@ -1638,7 +2236,7 @@ function renderPlayer() {
 
   const toggle = $('[data-action="toggle-play"]');
   toggle.innerHTML = state.playbackState === 'loading' ? icon('refresh', 'spin') : state.playbackState === 'playing' ? icon('pause') : icon('play');
-  toggle.setAttribute('aria-label', state.playbackState === 'playing' ? 'Mettre en pause' : 'Lire');
+  toggle.setAttribute('aria-label', t(state.playbackState === 'playing' ? 'Mettre en pause' : 'Lire'));
   toggle.disabled = !station && !getDisplayedStations().length;
   $('[data-action="stop"]').disabled = state.playbackState === 'idle' && !audioElement;
   $$('[data-action="previous"], [data-action="next"]').forEach(button => { button.disabled = !getDisplayedStations().length; });
@@ -1649,7 +2247,7 @@ function renderPlayer() {
   const studioPlaying = focusCurrent && state.playbackState === 'playing';
   const studioLoading = focusCurrent && state.playbackState === 'loading';
   studioPlay.innerHTML = studioLoading ? icon('refresh', 'spin') : studioPlaying ? icon('pause') : icon('play');
-  studioPlay.setAttribute('aria-label', studioPlaying ? 'Mettre en pause' : 'Lecture');
+  studioPlay.setAttribute('aria-label', t(studioPlaying ? 'Mettre en pause' : 'Lecture'));
   studioPlay.disabled = !focus && !getDisplayedStations().length;
 
   const favoriteButton = $('[data-action="player-favorite"]');
@@ -1657,14 +2255,14 @@ function renderPlayer() {
   favoriteButton.classList.toggle('active', favorite);
   favoriteButton.classList.toggle('favorite-active', favorite);
   favoriteButton.disabled = !station;
-  favoriteButton.setAttribute('aria-label', favorite ? 'Retirer des favoris (X)' : 'Ajouter aux favoris (A)');
+  favoriteButton.setAttribute('aria-label', t(favorite ? 'Retirer des favoris (X)' : 'Ajouter aux favoris (A)'));
 
   const slider = $('#volume-slider');
   slider.value = String(state.volume);
   slider.style.setProperty('--range-progress', `${state.volume}%`);
   $('#volume-value').textContent = state.muted ? '0%' : `${state.volume}%`;
   $('#mute-button').innerHTML = icon(state.muted || state.volume === 0 ? 'mute' : 'volume');
-  $('#mute-button').setAttribute('aria-label', state.muted ? 'Réactiver le son (M)' : 'Couper le son (M)');
+  $('#mute-button').setAttribute('aria-label', t(state.muted ? 'Réactiver le son (M)' : 'Couper le son (M)'));
   renderTimerDisplays();
   renderVisualizerLabels();
   updateMediaSession();
@@ -1674,45 +2272,47 @@ function renderDetails() {
   const station = getFocusStation();
   const current = isCurrent(station);
   $('#studio-artwork').innerHTML = artworkHtml(station, 'studio');
-  $('#studio-title').textContent = station ? station.name : 'Choisissez une station';
-  $('#studio-subtitle').textContent = station ? ([station.country, station.state].filter(Boolean).join(' · ') || 'Radio internationale') : 'Votre prochaine écoute commence ici.';
+  $('#studio-title').textContent = station ? station.name : t('Choisissez une station');
+  $('#studio-subtitle').textContent = station ? ([station.country, station.state].filter(Boolean).join(' · ') || t('Radio internationale')) : t('Votre prochaine écoute commence ici.');
   const studioState = $('#studio-state');
-  studioState.textContent = current ? playbackLabel() : 'Sélection';
+  studioState.textContent = current ? playbackLabel() : t('Sélection');
   studioState.classList.toggle('good', current && state.playbackState === 'playing');
 
   const details = $('#station-details');
   if (!station) {
-    details.innerHTML = `<div class="details-empty">${icon('info')}<br>Sélectionnez une station pour afficher son débit, son codec, ses tags et son flux.</div>`;
+    details.innerHTML = `<div class="details-empty">${icon('info')}<br>${escapeHtml(t('Sélectionnez une station pour afficher son débit, son codec, ses tags et son flux.'))}</div>`;
     return;
   }
   const favorite = isFavorite(station);
+  const favoriteLabel = escapeHtml(t(favorite ? 'Retirer des favoris' : 'Ajouter aux favoris'));
   const homepage = safeHttpUrl(station.homepage);
   const sourceUrl = safeHttpUrl(station.sourceUrl);
   const source = station.source || (station.custom ? 'Flux personnel' : 'Radio Browser');
+  const sourceLabel = source === 'Flux personnel' ? t(source) : source;
   const tags = stationTags(station, 6);
   const check = station.source === 'Radio France Open API'
-    ? '<span class="good">Flux officiel documenté</span>'
-    : station.lastcheckok === 1 ? '<span class="good">Dernière vérification réussie</span>' : '<span class="warn">Vérification du flux incertaine</span>';
-  details.innerHTML = `<div class="details-head"><h3>Informations</h3><div class="details-actions">
-    ${station.custom ? `<button type="button" class="icon-btn small" data-action="edit-custom" data-id="${escapeHtml(station.stationuuid)}" aria-label="Modifier le flux">${icon('edit')}</button>` : ''}
-    <button type="button" class="icon-btn small" data-action="share" data-id="${escapeHtml(station.stationuuid)}" aria-label="Partager le flux">${icon('share')}</button>
-    <button type="button" class="icon-btn small ${favorite ? 'favorite-active' : ''}" data-action="favorite" data-id="${escapeHtml(station.stationuuid)}" aria-label="${favorite ? 'Retirer des favoris' : 'Ajouter aux favoris'}">${icon('star')}</button>
+    ? `<span class="good">${escapeHtml(t('Flux officiel documenté'))}</span>`
+    : station.lastcheckok === 1 ? `<span class="good">${escapeHtml(t('Dernière vérification réussie'))}</span>` : `<span class="warn">${escapeHtml(t('Vérification du flux incertaine'))}</span>`;
+  details.innerHTML = `<div class="details-head"><h3>${escapeHtml(t('Informations'))}</h3><div class="details-actions">
+    ${station.custom ? `<button type="button" class="icon-btn small" data-action="edit-custom" data-id="${escapeHtml(station.stationuuid)}" aria-label="${escapeHtml(t('Modifier le flux'))}">${icon('edit')}</button>` : ''}
+    <button type="button" class="icon-btn small" data-action="share" data-id="${escapeHtml(station.stationuuid)}" aria-label="${escapeHtml(t('Partager le flux'))}">${icon('share')}</button>
+    <button type="button" class="icon-btn small ${favorite ? 'favorite-active' : ''}" data-action="favorite" data-id="${escapeHtml(station.stationuuid)}" aria-label="${favoriteLabel}">${icon('star')}</button>
   </div></div>
   <dl class="details-grid">
-    <div class="detail-cell"><dt>Pays</dt><dd title="${escapeHtml(station.country || 'Inconnu')}">${escapeHtml(station.country || 'Inconnu')}</dd></div>
-    <div class="detail-cell"><dt>Langue</dt><dd title="${escapeHtml(station.language || 'Inconnue')}">${escapeHtml(station.language || 'Inconnue')}</dd></div>
-    <div class="detail-cell"><dt>Débit</dt><dd>${escapeHtml(station.bitrate ? `${station.bitrate} kbit/s` : 'Inconnu')}</dd></div>
-    <div class="detail-cell"><dt>Codec</dt><dd>${escapeHtml(station.codec || 'Inconnu')}</dd></div>
-    <div class="detail-cell"><dt>Votes</dt><dd>${formatNumber(station.votes)}</dd></div>
-    <div class="detail-cell"><dt>Clics</dt><dd>${formatNumber(station.clickcount)}</dd></div>
+    <div class="detail-cell"><dt>${escapeHtml(t('Pays'))}</dt><dd title="${escapeHtml(station.country || t('Inconnu'))}">${escapeHtml(station.country || t('Inconnu'))}</dd></div>
+    <div class="detail-cell"><dt>${escapeHtml(t('Langue'))}</dt><dd title="${escapeHtml(station.language || t('Inconnue'))}">${escapeHtml(station.language || t('Inconnue'))}</dd></div>
+    <div class="detail-cell"><dt>${escapeHtml(t('Débit'))}</dt><dd>${escapeHtml(station.bitrate ? `${station.bitrate} kbit/s` : t('Inconnu'))}</dd></div>
+    <div class="detail-cell"><dt>${escapeHtml(t('Codec'))}</dt><dd>${escapeHtml(station.codec || t('Inconnu'))}</dd></div>
+    <div class="detail-cell"><dt>${escapeHtml(t('Votes'))}</dt><dd>${formatNumber(station.votes)}</dd></div>
+    <div class="detail-cell"><dt>${escapeHtml(t('Clics'))}</dt><dd>${formatNumber(station.clickcount)}</dd></div>
   </dl>
   ${tags.length ? `<div class="details-tags">${tags.map(tag => `<button type="button" class="chip" data-action="tag" data-tag="${escapeHtml(tag)}">${escapeHtml(tag)}</button>`).join('')}</div>` : ''}
-  <div class="stream-box">${icon('link', 'sm')}<span class="stream-url" title="${escapeHtml(getStreamUrl(station))}">${escapeHtml(getStreamUrl(station))}</span><button type="button" class="icon-btn small" data-action="copy-stream" data-id="${escapeHtml(station.stationuuid)}" aria-label="Copier l’adresse du flux">${icon('copy')}</button></div>
-  <p class="details-note">${check}<br>Source : ${sourceUrl ? `<a href="${escapeHtml(sourceUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(source)}</a>` : escapeHtml(source)}${homepage ? ` · <a href="${escapeHtml(homepage)}" target="_blank" rel="noopener noreferrer">Site officiel ${icon('external', 'sm')}</a>` : ''}</p>`;
+  <div class="stream-box">${icon('link', 'sm')}<span class="stream-url" title="${escapeHtml(getStreamUrl(station))}">${escapeHtml(getStreamUrl(station))}</span><button type="button" class="icon-btn small" data-action="copy-stream" data-id="${escapeHtml(station.stationuuid)}" aria-label="${escapeHtml(t('Copier l’adresse du flux'))}">${icon('copy')}</button></div>
+  <p class="details-note">${check}<br>${escapeHtml(t('Source :'))} ${sourceUrl ? `<a href="${escapeHtml(sourceUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(sourceLabel)}</a>` : escapeHtml(sourceLabel)}${homepage ? ` · <a href="${escapeHtml(homepage)}" target="_blank" rel="noopener noreferrer">${escapeHtml(t('Site officiel'))} ${icon('external', 'sm')}</a>` : ''}</p>`;
 }
 
 function renderVisualizerLabels() {
-  const label = state.playbackState !== 'playing' ? 'En veille' : state.analyserMode === 'live' ? 'Signal réel' : 'Simulation';
+  const label = t(state.playbackState !== 'playing' ? 'En veille' : state.analyserMode === 'live' ? 'Signal réel' : 'Simulation');
   $$('[data-viz-label]').forEach(element => {
     element.textContent = label;
     element.classList.toggle('good', state.playbackState === 'playing' && state.analyserMode === 'live');
@@ -1724,13 +2324,17 @@ function renderTimerDisplays() {
   if (!button) return;
   const active = Boolean(state.sleepEndsAt);
   button.classList.toggle('active', active);
-  button.querySelector('span').textContent = active ? formatRemaining(state.sleepEndsAt - Date.now()) : 'Minuterie';
+  button.querySelector('span').textContent = active ? formatRemaining(state.sleepEndsAt - Date.now()) : t('Minuterie');
   $$('[data-action="timer"]').forEach(element => element.classList.toggle('active', active));
   $$('[data-timer-countdown]').forEach(element => { element.textContent = active ? formatRemaining(state.sleepEndsAt - Date.now()) : '00:00:00'; });
-  $$('[data-timer-end]').forEach(element => { element.textContent = active ? `Vers ${new Date(state.sleepEndsAt).toLocaleTimeString('fr-CA', { hour: '2-digit', minute: '2-digit' })}` : ''; });
+  $$('[data-timer-end]').forEach(element => {
+    const time = active ? new Date(state.sleepEndsAt).toLocaleTimeString(localeTag(), { hour: '2-digit', minute: '2-digit' }) : '';
+    element.textContent = active ? t('Vers {time}', { time }) : '';
+  });
 }
 
 function renderAll() {
+  applyStaticLanguage();
   renderNav();
   renderHero();
   renderFilters();
@@ -1742,13 +2346,14 @@ function renderAll() {
 
 function toggleHtml(setting, label, description) {
   const checked = Boolean(state[setting]);
-  return `<div class="setting-row"><div><strong>${escapeHtml(label)}</strong><small>${escapeHtml(description)}</small></div><button type="button" class="switch-label" role="switch" data-setting="${escapeHtml(setting)}" aria-checked="${checked}" aria-label="${escapeHtml(label)}"><span class="switch-track"></span></button></div>`;
+  const localizedLabel = t(label);
+  return `<div class="setting-row"><div><strong>${escapeHtml(localizedLabel)}</strong><small>${escapeHtml(t(description))}</small></div><button type="button" class="switch-label" role="switch" data-setting="${escapeHtml(setting)}" aria-checked="${checked}" aria-label="${escapeHtml(localizedLabel)}"><span class="switch-track"></span></button></div>`;
 }
 
 function modalShell(title, subtitle, content, wide = false) {
   return `<div class="modal-backdrop" data-modal-backdrop>
     <section class="modal ${wide ? 'wide' : ''}" role="dialog" aria-modal="true" aria-labelledby="modal-title">
-      <div class="modal-head"><div><h2 id="modal-title">${escapeHtml(title)}</h2><p>${escapeHtml(subtitle)}</p></div><button type="button" class="icon-btn" data-action="close-modal" aria-label="Fermer">${icon('close')}</button></div>
+      <div class="modal-head"><div><h2 id="modal-title">${escapeHtml(t(title))}</h2><p>${escapeHtml(t(subtitle))}</p></div><button type="button" class="icon-btn" data-action="close-modal" aria-label="${escapeHtml(t('Fermer'))}">${icon('close')}</button></div>
       ${content}
     </section>
   </div>`;
@@ -1761,7 +2366,7 @@ function renderModal() {
     return;
   }
   if (state.modal === 'themes') {
-    const content = `<div class="theme-grid">${THEMES.map(theme => `<button type="button" class="theme-card ${state.theme === theme.id ? 'active' : ''}" data-theme-id="${theme.id}"><div class="theme-swatches">${theme.swatches.map((color, index) => `<span style="background:${color};opacity:${1 - index * .12}"></span>`).join('')}</div><strong>${escapeHtml(theme.name)} ${state.theme === theme.id ? icon('check-circle', 'sm accent') : ''}</strong><small>${escapeHtml(theme.description)}</small></button>`).join('')}</div>`;
+    const content = `<div class="theme-grid">${THEMES.map(theme => `<button type="button" class="theme-card ${state.theme === theme.id ? 'active' : ''}" data-theme-id="${theme.id}"><div class="theme-swatches">${theme.swatches.map((color, index) => `<span style="background:${color};opacity:${1 - index * .12}"></span>`).join('')}</div><strong>${escapeHtml(theme.name)} ${state.theme === theme.id ? icon('check-circle', 'sm accent') : ''}</strong><small>${escapeHtml(t(theme.description))}</small></button>`).join('')}</div>`;
     root.innerHTML = modalShell('Choisissez votre ambiance', 'Aurora et les six thèmes d’origine sont inclus dans ce fichier.', content, true);
   } else if (state.modal === 'help') {
     const sections = [
@@ -1770,27 +2375,29 @@ function renderModal() {
       ['Recherche', [['F', 'Activer la recherche'], ['G / Maj+G', 'Genre suivant ou précédent'], ['C / Maj+C', 'Pays suivant ou précédent'], ['L / Maj+L', 'Langue suivante ou précédente'], ['R', 'Actualiser le catalogue'], ['Échap', 'Fermer ou réinitialiser']]],
       ['Favoris et flux', [['A', 'Ajouter la station sélectionnée'], ['X', 'Retirer la station sélectionnée'], ['N', 'Ajouter un flux personnel'], ['Double-clic', 'Écouter une station'], ['?', 'Afficher cette aide']]]
     ];
-    const content = `<div class="help-grid">${sections.map(([title, rows]) => `<section class="help-card"><h3>${escapeHtml(title)}</h3>${rows.map(([key, label]) => `<div class="shortcut-row"><kbd>${escapeHtml(key)}</kbd><span>${escapeHtml(label)}</span></div>`).join('')}</section>`).join('')}</div><div class="info-box">${icon('info')}<p>Le visualiseur est une <strong>simulation</strong> par défaut. Activez « Signal audio réel » dans les réglages pour analyser les flux HTTPS qui autorisent CORS. Si le flux refuse cet accès, la lecture continue sans analyse et le mode reste identifié comme simulé.</p></div><div class="info-box">${icon('wifi')}<p><strong>Local ne veut pas dire hors ligne.</strong> Le fichier et son catalogue intégré fonctionnent sans serveur web, mais les flux audio et le catalogue mondial nécessitent Internet. Selon le navigateur, le stockage local en <span class="mono">file://</span> peut être temporaire. Exportez vos données pour les conserver.</p></div>`;
+    const content = `<div class="help-grid">${sections.map(([title, rows]) => `<section class="help-card"><h3>${escapeHtml(t(title))}</h3>${rows.map(([key, label]) => `<div class="shortcut-row"><kbd>${escapeHtml(t(key))}</kbd><span>${escapeHtml(t(label))}</span></div>`).join('')}</section>`).join('')}</div><div class="info-box">${icon('info')}<p>${escapeHtml(t('Le visualiseur est une'))} <strong>${escapeHtml(t('simulation'))}</strong> ${escapeHtml(t('par défaut. Activez « Signal audio réel » dans les réglages pour analyser les flux HTTPS qui autorisent CORS. Si le flux refuse cet accès, la lecture continue sans analyse et le mode reste identifié comme simulé.'))}</p></div><div class="info-box">${icon('wifi')}<p><strong>${escapeHtml(t('Local ne veut pas dire hors ligne.'))}</strong> ${escapeHtml(t('Le fichier et son catalogue intégré fonctionnent sans serveur web, mais les flux audio et le catalogue mondial nécessitent Internet. Selon le navigateur, le stockage local en'))} <span class="mono">file://</span> ${escapeHtml(t('peut être temporaire. Exportez vos données pour les conserver.'))}</p></div>`;
     root.innerHTML = modalShell('Commandes et raccourcis', 'Toute l’application peut être pilotée sans souris.', content, true);
   } else if (state.modal === 'settings') {
+    const historyLabel = plural(state.history.length, '{count} entrée, limitée aux 50 dernières écoutes.', '{count} entrées, limitées aux 50 dernières écoutes.');
     const content = `<div>${toggleHtml('httpsOnly', 'Flux HTTPS seulement', 'Réduit les lectures bloquées pour contenu mixte. Désactivez ce filtre pour afficher aussi les anciens flux HTTP.')}${toggleHtml('analyserEnabled', 'Signal audio réel (bêta)', 'Appliqué à la prochaine lecture sur les flux HTTPS compatibles CORS. Sinon, le visualiseur simulé reste clairement identifié.')}${toggleHtml('reduceMotion', 'Réduire les animations', 'Désactive les mouvements décoratifs et les transitions non essentielles.')}</div>
-      <div class="modal-section"><h3>Sauvegarde complète</h3><p>Exportez les favoris, l’historique, les flux personnels et les réglages dans un fichier JSON. L’import fusionne les stations et ignore les doublons.</p><div class="modal-actions"><button type="button" class="secondary-btn" data-action="export">${icon('download')}Exporter les données</button><button type="button" class="secondary-btn" data-action="import">${icon('upload')}Importer un JSON</button><button type="button" class="secondary-btn" data-action="add-custom">${icon('plus')}Ajouter un flux</button></div>${!storageAvailable ? `<p class="storage-warning">Le stockage local est indisponible ou temporaire dans ce contexte. Exportez vos données avant de fermer le fichier.</p>` : ''}</div>
-      <div class="modal-section"><h3>Historique local</h3><p>${state.history.length} entrée(s), limité aux 50 dernières écoutes.</p><div class="modal-actions"><button type="button" class="danger-btn" data-action="clear-history" ${state.history.length ? '' : 'disabled'}>${icon('trash')}Effacer l’historique</button></div></div>
-      <div class="info-box">${icon('headphones')}<p>Catalogue fourni par <a href="https://www.radio-browser.info/" target="_blank" rel="noopener noreferrer">Radio Browser</a>. Secours local : <a href="${RADIO_FRANCE_DOC}" target="_blank" rel="noopener noreferrer">Radio France Open API</a>, URL relevées dans la documentation le 30 décembre 2026. La disponibilité des flux dépend de leurs diffuseurs. WebRadio Plus ne contourne aucun blocage réseau.</p></div>`;
+      <div class="modal-section"><h3>${escapeHtml(t('Sauvegarde complète'))}</h3><p>${escapeHtml(t('Exportez les favoris, l’historique, les flux personnels et les réglages dans un fichier JSON. L’import fusionne les stations et ignore les doublons.'))}</p><div class="modal-actions"><button type="button" class="secondary-btn" data-action="export">${icon('download')}${escapeHtml(t('Exporter les données'))}</button><button type="button" class="secondary-btn" data-action="import">${icon('upload')}${escapeHtml(t('Importer un JSON'))}</button><button type="button" class="secondary-btn" data-action="add-custom">${icon('plus')}${escapeHtml(t('Ajouter un flux'))}</button></div>${!storageAvailable ? `<p class="storage-warning">${escapeHtml(t('Le stockage local est indisponible ou temporaire dans ce contexte. Exportez vos données avant de fermer le fichier.'))}</p>` : ''}</div>
+      <div class="modal-section"><h3>${escapeHtml(t('Historique local'))}</h3><p>${escapeHtml(historyLabel)}</p><div class="modal-actions"><button type="button" class="danger-btn" data-action="clear-history" ${state.history.length ? '' : 'disabled'}>${icon('trash')}${escapeHtml(t('Effacer l’historique'))}</button></div></div>
+      <div class="info-box">${icon('headphones')}<p>${escapeHtml(t('Catalogue fourni par'))} <a href="https://www.radio-browser.info/" target="_blank" rel="noopener noreferrer">Radio Browser</a>${escapeHtml(t('. Secours local :'))} <a href="${escapeHtml(RADIO_FRANCE_DOC)}" target="_blank" rel="noopener noreferrer">Radio France Open API</a>${escapeHtml(t(', URL relevées dans la documentation le 30 décembre 2026. La disponibilité des flux dépend de leurs diffuseurs. WebRadio Plus ne contourne aucun blocage réseau.'))}</p></div>`;
     root.innerHTML = modalShell('Réglages et données locales', 'Vos préférences restent dans ce navigateur. Aucun compte n’est nécessaire.', content);
   } else if (state.modal === 'timer') {
-    const content = `${state.sleepEndsAt ? `<div class="timer-display"><small>Arrêt dans</small><div class="timer-countdown" data-timer-countdown>${formatRemaining(state.sleepEndsAt - Date.now())}</div><div class="muted" data-timer-end>Vers ${new Date(state.sleepEndsAt).toLocaleTimeString('fr-CA', { hour: '2-digit', minute: '2-digit' })}</div></div>` : ''}<div class="timer-presets" style="margin-top:14px">${[15, 30, 45, 60, 90].map(minutes => `<button type="button" class="secondary-btn" data-action="set-timer" data-minutes="${minutes}">${icon('clock')}<span>${minutes} min</span></button>`).join('')}</div><form id="custom-timer-form" class="modal-section"><h3>Durée personnalisée</h3><div class="form-actions" style="justify-content:flex-start;align-items:end"><label class="form-field" style="flex:1"><span>Minutes, de 1 à 720</span><input class="field" name="minutes" type="number" min="1" max="720" value="20" required></label><button type="submit" class="primary-btn">Programmer</button></div></form>${state.sleepEndsAt ? `<button type="button" class="danger-btn" style="width:100%;margin-top:12px" data-action="cancel-timer">${icon('close')}Annuler la minuterie</button>` : ''}`;
+    const endTime = state.sleepEndsAt ? new Date(state.sleepEndsAt).toLocaleTimeString(localeTag(), { hour: '2-digit', minute: '2-digit' }) : '';
+    const content = `${state.sleepEndsAt ? `<div class="timer-display"><small>${escapeHtml(t('Arrêt dans'))}</small><div class="timer-countdown" data-timer-countdown>${formatRemaining(state.sleepEndsAt - Date.now())}</div><div class="muted" data-timer-end>${escapeHtml(t('Vers {time}', { time: endTime }))}</div></div>` : ''}<div class="timer-presets" style="margin-top:14px">${[15, 30, 45, 60, 90].map(minutes => `<button type="button" class="secondary-btn" data-action="set-timer" data-minutes="${minutes}">${icon('clock')}<span>${minutes} min</span></button>`).join('')}</div><form id="custom-timer-form" class="modal-section"><h3>${escapeHtml(t('Durée personnalisée'))}</h3><div class="form-actions" style="justify-content:flex-start;align-items:end"><label class="form-field" style="flex:1"><span>${escapeHtml(t('Minutes, de 1 à 720'))}</span><input class="field" name="minutes" type="number" min="1" max="720" value="20" required></label><button type="submit" class="primary-btn">${escapeHtml(t('Programmer'))}</button></div></form>${state.sleepEndsAt ? `<button type="button" class="danger-btn" style="width:100%;margin-top:12px" data-action="cancel-timer">${icon('close')}${escapeHtml(t('Annuler la minuterie'))}</button>` : ''}`;
     root.innerHTML = modalShell('Minuterie d’arrêt', 'La lecture s’arrêtera automatiquement à la fin du délai.', content);
   } else if (state.modal === 'custom') {
     const station = state.editingCustomId ? state.customStations.find(item => item.stationuuid === state.editingCustomId) : null;
     const content = `<form id="custom-station-form"><div class="form-grid">
-      <label class="form-field full"><span>Nom de la station *</span><input class="field" name="name" maxlength="200" value="${escapeHtml(station ? station.name : '')}" placeholder="Ma radio" required></label>
-      <label class="form-field full"><span>Adresse du flux *</span><input class="field" name="url" type="url" value="${escapeHtml(station ? getStreamUrl(station) : '')}" placeholder="https://exemple.org/radio.mp3" required><small>URL HTTP ou HTTPS directe. Les listes PLS et M3U ne sont pas décodées par ce fichier.</small></label>
-      <label class="form-field"><span>Pays</span><input class="field" name="country" maxlength="120" value="${escapeHtml(station ? station.country : 'Canada')}" placeholder="Canada"></label>
-      <label class="form-field"><span>Langue</span><input class="field" name="language" maxlength="120" value="${escapeHtml(station ? station.language : 'french')}" placeholder="french"></label>
-      <label class="form-field full"><span>Genres ou tags, séparés par des virgules</span><input class="field" name="tags" maxlength="700" value="${escapeHtml(station ? station.tags : '')}" placeholder="rock, Québec, français"></label>
-      <label class="form-field full"><span>Site web facultatif</span><input class="field" name="homepage" type="url" value="${escapeHtml(station ? station.homepage : '')}" placeholder="https://exemple.org"></label>
-    </div><div class="info-box">${icon('info')}<p>N’ajoutez que des flux que vous avez le droit d’utiliser. Un flux HTTP peut être bloqué si cette page est servie en HTTPS. Le filtre HTTPS sera désactivé à l’enregistrement si nécessaire, avec une notification explicite.</p></div><div class="form-actions"><button type="button" class="secondary-btn" data-action="close-modal">Annuler</button><button type="submit" class="primary-btn">${icon('check')}${station ? 'Enregistrer' : 'Ajouter le flux'}</button></div></form>`;
+      <label class="form-field full"><span>${escapeHtml(t('Nom de la station *'))}</span><input class="field" name="name" maxlength="200" value="${escapeHtml(station ? station.name : '')}" placeholder="${escapeHtml(t('Ma radio'))}" required></label>
+      <label class="form-field full"><span>${escapeHtml(t('Adresse du flux *'))}</span><input class="field" name="url" type="url" value="${escapeHtml(station ? getStreamUrl(station) : '')}" placeholder="https://exemple.org/radio.mp3" required><small>${escapeHtml(t('URL HTTP ou HTTPS directe. Les listes PLS et M3U ne sont pas décodées par ce fichier.'))}</small></label>
+      <label class="form-field"><span>${escapeHtml(t('Pays'))}</span><input class="field" name="country" maxlength="120" value="${escapeHtml(station ? station.country : 'Canada')}" placeholder="Canada"></label>
+      <label class="form-field"><span>${escapeHtml(t('Langue'))}</span><input class="field" name="language" maxlength="120" value="${escapeHtml(station ? station.language : 'french')}" placeholder="french"></label>
+      <label class="form-field full"><span>${escapeHtml(t('Genres ou tags, séparés par des virgules'))}</span><input class="field" name="tags" maxlength="700" value="${escapeHtml(station ? station.tags : '')}" placeholder="${escapeHtml(t('rock, Québec, français'))}"></label>
+      <label class="form-field full"><span>${escapeHtml(t('Site web facultatif'))}</span><input class="field" name="homepage" type="url" value="${escapeHtml(station ? station.homepage : '')}" placeholder="https://exemple.org"></label>
+    </div><div class="info-box">${icon('info')}<p>${escapeHtml(t('N’ajoutez que des flux que vous avez le droit d’utiliser. Un flux HTTP peut être bloqué si cette page est servie en HTTPS. Le filtre HTTPS sera désactivé à l’enregistrement si nécessaire, avec une notification explicite.'))}</p></div><div class="form-actions"><button type="button" class="secondary-btn" data-action="close-modal">${escapeHtml(t('Annuler'))}</button><button type="submit" class="primary-btn">${icon('check')}${escapeHtml(t(station ? 'Enregistrer' : 'Ajouter le flux'))}</button></div></form>`;
     root.innerHTML = modalShell(station ? 'Modifier mon flux' : 'Ajouter un flux personnel', 'Le flux sera enregistré uniquement dans ce navigateur et dans vos exports JSON.', content);
   }
 }
@@ -1803,9 +2410,9 @@ function updateMediaSession() {
     if (!station || typeof MediaMetadata === 'undefined') return;
     const artwork = safeHttpUrl(station.favicon);
     navigator.mediaSession.metadata = new MediaMetadata({
-      title: station.name || 'Radio en direct',
+      title: station.name || t('Radio en direct'),
       artist: station.country || 'WebRadio Plus Studio',
-      album: String(station.tags || 'Radio').split(',')[0],
+      album: String(station.tags || t('Radio')).split(',')[0],
       artwork: artwork ? [{ src: artwork }] : []
     });
   } catch {
@@ -1835,6 +2442,9 @@ function restoreData() {
   state.analyserEnabled = Boolean(settings.analyser);
   state.reduceMotion = Boolean(settings.reduceMotion);
   state.view = settings.view === 'grid' ? 'grid' : 'list';
+  const savedLanguage = readRaw('webradioplus_language', settings.language || 'fr');
+  activeLanguage = normalizeLanguage(savedLanguage);
+  writeRaw('webradioplus_language', activeLanguage);
   state.favorites = chooseMigrated(
     readJSON('webradioplus_favorites_v2', null),
     readJSON('tradio_favorites', []),
@@ -1862,13 +2472,14 @@ function restoreData() {
 }
 
 function notify(message, type = 'info', duration = 4400) {
+  message = translateMessage(message);
   const root = $('#toast-root');
   const toast = document.createElement('div');
   toast.className = 'toast';
   toast.setAttribute('role', type === 'error' ? 'alert' : 'status');
   const iconName = type === 'error' ? 'alert' : type === 'success' ? 'check-circle' : 'info';
   const colorClass = type === 'error' ? 'bad' : type === 'success' ? 'good' : 'accent';
-  toast.innerHTML = `${icon(iconName, colorClass)}<div class="toast-copy">${escapeHtml(message)}</div><button type="button" aria-label="Fermer la notification">${icon('close', 'sm')}</button>`;
+  toast.innerHTML = `${icon(iconName, colorClass)}<div class="toast-copy">${escapeHtml(message)}</div><button type="button" aria-label="${escapeHtml(t('Fermer la notification'))}">${icon('close', 'sm')}</button>`;
   const remove = () => toast.remove();
   toast.querySelector('button').addEventListener('click', remove);
   root.appendChild(toast);
@@ -2015,9 +2626,9 @@ async function loadCatalog(manual = false) {
     state.loading = false;
     state.selectedIndex = 0;
     state.visibleCount = PAGE_SIZE;
-    if (state.playbackState === 'idle') state.statusMessage = `${valid.length} station${valid.length > 1 ? 's' : ''} chargée${valid.length > 1 ? 's' : ''}. Sélectionnez une station pour écouter.`;
+    if (state.playbackState === 'idle') state.statusMessage = plural(valid.length, '{count} station chargée. Sélectionnez une station pour écouter.', '{count} stations chargées. Sélectionnez une station pour écouter.');
     renderAll();
-    if (manual) notify(`Catalogue mondial chargé : ${valid.length} station${valid.length > 1 ? 's' : ''}.`, 'success');
+    if (manual) notify(plural(valid.length, 'Catalogue mondial chargé : {count} station.', 'Catalogue mondial chargé : {count} stations.'), 'success');
   } catch (error) {
     if (requestId !== loadRequestId || controller.signal.aborted) return;
     state.stations = FALLBACK_STATIONS;
@@ -2388,7 +2999,7 @@ function setSleepTimer(minutes) {
   state.sleepEndsAt = Date.now() + value * 60000;
   closeModal();
   renderPlayer();
-  notify(`Arrêt programmé dans ${value} minutes.`, 'success');
+  notify(plural(value, 'Arrêt programmé dans {count} minute.', 'Arrêt programmé dans {count} minutes.'), 'success');
 }
 
 async function copyText(text, successMessage) {
@@ -2416,7 +3027,7 @@ async function shareStation(station) {
   const url = getStreamUrl(station);
   if (navigator.share) {
     try {
-      await navigator.share({ title: station.name, text: `Écouter ${station.name} avec WebRadio Plus Studio`, url });
+      await navigator.share({ title: station.name, text: t('Écouter {name} avec WebRadio Plus Studio', { name: station.name }), url });
       return;
     } catch (error) {
       if (error && error.name === 'AbortError') return;
@@ -2437,9 +3048,11 @@ function exportData() {
       httpsOnly: state.httpsOnly,
       analyser: state.analyserEnabled,
       reduceMotion: state.reduceMotion,
-      view: state.view
+      view: state.view,
+      language: activeLanguage
     },
     theme: state.theme,
+    language: activeLanguage,
     volume: state.volume
   };
   const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
@@ -2478,6 +3091,11 @@ async function importData(file) {
       if (typeof parsed.settings.reduceMotion === 'boolean') state.reduceMotion = parsed.settings.reduceMotion;
       if (parsed.settings.view === 'grid' || parsed.settings.view === 'list') state.view = parsed.settings.view;
     }
+    if (!Array.isArray(parsed)) {
+      const importedLanguage = parsed.settings && typeof parsed.settings === 'object' && (parsed.settings.language === 'en' || parsed.settings.language === 'fr')
+        ? parsed.settings.language : parsed.language;
+      if (importedLanguage === 'en' || importedLanguage === 'fr') activeLanguage = importedLanguage;
+    }
     if (!Array.isArray(parsed) && THEMES.some(theme => theme.id === parsed.theme)) state.theme = parsed.theme;
     if (!Array.isArray(parsed) && Number.isFinite(Number(parsed.volume))) state.volume = Math.max(0, Math.min(100, Number(parsed.volume)));
 
@@ -2485,6 +3103,7 @@ async function importData(file) {
     saveCustomStations();
     saveHistory();
     saveSettings();
+    writeRaw('webradioplus_language', activeLanguage);
     writeRaw('webradioplus_volume', state.volume);
     applyTheme();
     renderAll();
@@ -2580,7 +3199,7 @@ function handleCustomSubmit(form) {
 function deleteCustomStation(id) {
   const station = state.customStations.find(item => item.stationuuid === id);
   if (!station) return;
-  if (!window.confirm(`Supprimer « ${station.name} » de Mes flux ? Il sera aussi retiré des favoris et de l’historique.`)) return;
+  if (!window.confirm(translateMessage(`Supprimer « ${station.name} » de Mes flux ? Il sera aussi retiré des favoris et de l’historique.`))) return;
   if (isCurrent(station)) stopPlayback();
   state.customStations = state.customStations.filter(item => item.stationuuid !== id);
   state.favorites = state.favorites.filter(item => item.stationuuid !== id);
@@ -2650,6 +3269,7 @@ function handleAction(action, element, event) {
   const id = element.dataset.id || '';
   const station = findStation(id);
   if (action === 'home') { changeTab('discover'); resetFilters(); }
+  else if (action === 'toggle-language') toggleLanguage();
   else if (action === 'timer') openModal('timer');
   else if (action === 'themes') openModal('themes');
   else if (action === 'settings') openModal('settings');
@@ -2679,7 +3299,7 @@ function handleAction(action, element, event) {
   else if (action === 'import') $('#import-input').click();
   else if (action === 'clear-history') {
     if (!state.history.length) return;
-    if (window.confirm('Effacer tout l’historique d’écoute ? Cette action est locale et irréversible.')) {
+    if (window.confirm(t('Effacer tout l’historique d’écoute ? Cette action est locale et irréversible.'))) {
       state.history = [];
       saveHistory();
       renderAll();
