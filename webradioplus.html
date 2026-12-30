@@ -1,0 +1,1747 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>W E B R A D I O  - Web Radio Player</title>
+    <style>
+        /* =============================================================================
+           THEME VARIABLES - Cyberpunk (Default)
+           ============================================================================= */
+        :root {
+            --neon-cyan: #00ffff;
+            --neon-magenta: #ff00ff;
+            --neon-green: #00ff00;
+            --neon-yellow: #ffff00;
+            --neon-red: #ff0000;
+            --neon-orange: #ff8800;
+            --dark-bg: #0a0a0a;
+            --mid-bg: #1a1a1a;
+            --dim-gray: #444444;
+            --bright-white: #ffffff;
+            --border-glow: rgba(0, 255, 255, 0.3);
+        }
+
+        /* ── Gruvbox Theme ────────────────────────────────────────────────────────── */
+        [data-theme="gruvbox"] {
+            --neon-cyan: #8ec07c;
+            --neon-magenta: #d3869b;
+            --neon-green: #b8bb26;
+            --neon-yellow: #fabd2f;
+            --neon-red: #fb4934;
+            --neon-orange: #fe8019;
+            --dark-bg: #1d2021;
+            --mid-bg: #282828;
+            --dim-gray: #665c54;
+            --bright-white: #ebdbb2;
+            --border-glow: rgba(142, 192, 124, 0.3);
+        }
+
+        /* ── Solarized Theme ──────────────────────────────────────────────────────── */
+        [data-theme="solarized"] {
+            --neon-cyan: #2aa198;
+            --neon-magenta: #d33682;
+            --neon-green: #859900;
+            --neon-yellow: #b58900;
+            --neon-red: #dc322f;
+            --neon-orange: #cb4b16;
+            --dark-bg: #002b36;
+            --mid-bg: #073642;
+            --dim-gray: #586e75;
+            --bright-white: #fdf6e3;
+            --border-glow: rgba(42, 161, 152, 0.3);
+        }
+
+        /* ── Catppuccin Theme ─────────────────────────────────────────────────────── */
+        [data-theme="catppuccin"] {
+            --neon-cyan: #89dceb;
+            --neon-magenta: #f5c2e7;
+            --neon-green: #a6e3a1;
+            --neon-yellow: #f9e2af;
+            --neon-red: #f38ba8;
+            --neon-orange: #fab387;
+            --dark-bg: #1e1e2e;
+            --mid-bg: #313244;
+            --dim-gray: #6c7086;
+            --bright-white: #cdd6f4;
+            --border-glow: rgba(137, 220, 235, 0.3);
+        }
+
+        /* ── Nord Theme ───────────────────────────────────────────────────────────── */
+        [data-theme="nord"] {
+            --neon-cyan: #88c0d0;
+            --neon-magenta: #b48ead;
+            --neon-green: #a3be8c;
+            --neon-yellow: #ebcb8b;
+            --neon-red: #bf616a;
+            --neon-orange: #d08770;
+            --dark-bg: #2e3440;
+            --mid-bg: #3b4252;
+            --dim-gray: #4c566a;
+            --bright-white: #eceff4;
+            --border-glow: rgba(136, 192, 208, 0.3);
+        }
+
+        /* ── Material Dark Theme ──────────────────────────────────────────────────── */
+        [data-theme="material-dark"] {
+            --neon-cyan: #00bcd4;
+            --neon-magenta: #e91e63;
+            --neon-green: #4caf50;
+            --neon-yellow: #ffeb3b;
+            --neon-red: #f44336;
+            --neon-orange: #ff9800;
+            --dark-bg: #121212;
+            --mid-bg: #1e1e1e;
+            --dim-gray: #757575;
+            --bright-white: #ffffff;
+            --border-glow: rgba(0, 188, 212, 0.3);
+        }
+
+        /* ── Cyberpunk Theme (Default) ───────────────────────────────────────────── */
+        [data-theme="cyberpunk"] {
+            --neon-cyan: #00ffff;
+            --neon-magenta: #ff00ff;
+            --neon-green: #00ff00;
+            --neon-yellow: #ffff00;
+            --neon-red: #ff0000;
+            --neon-orange: #ff8800;
+            --dark-bg: #0a0a0a;
+            --mid-bg: #1a1a1a;
+            --dim-gray: #444444;
+            --bright-white: #ffffff;
+            --border-glow: rgba(0, 255, 255, 0.3);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Courier New', monospace;
+            background: var(--dark-bg);
+            color: var(--bright-white);
+            min-height: 100vh;
+            overflow-x: hidden;
+            transition: background 0.3s, color 0.3s;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 10px;
+        }
+
+        .header {
+            background: linear-gradient(90deg, var(--mid-bg) 0%, var(--dark-bg) 100%);
+            border: 2px solid var(--neon-cyan);
+            border-radius: 5px;
+            padding: 15px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 0 20px var(--border-glow);
+            transition: border-color 0.3s, box-shadow 0.3s;
+        }
+
+        .logo {
+            font-size: 1.8em;
+            font-weight: bold;
+            color: var(--neon-cyan);
+            text-shadow: 0 0 10px var(--neon-cyan);
+            transition: color 0.3s, text-shadow 0.3s;
+        }
+
+        .now-playing {
+            color: var(--neon-green);
+            text-shadow: 0 0 10px var(--neon-green);
+            transition: color 0.3s, text-shadow 0.3s;
+        }
+
+        .spinner {
+            display: inline-block;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .vu-container {
+            background: var(--mid-bg);
+            border: 2px solid var(--neon-cyan);
+            border-radius: 5px;
+            padding: 15px;
+            margin-bottom: 10px;
+            transition: border-color 0.3s;
+        }
+
+        .vu-title {
+            color: var(--neon-cyan);
+            margin-bottom: 10px;
+            font-weight: bold;
+        }
+
+        .vu-meter {
+            display: flex;
+            gap: 3px;
+            height: 60px;
+            align-items: flex-end;
+        }
+
+        .vu-bar {
+            flex: 1;
+            display: flex;
+            flex-direction: column-reverse;
+            gap: 2px;
+        }
+
+        .vu-segment {
+            height: 8px;
+            background: var(--dim-gray);
+            border-radius: 2px;
+            transition: background 0.1s;
+        }
+
+        .vu-segment.low { background: var(--neon-green); box-shadow: 0 0 10px var(--neon-green); }
+        .vu-segment.mid { background: var(--neon-yellow); box-shadow: 0 0 10px var(--neon-yellow); }
+        .vu-segment.high { background: var(--neon-orange); box-shadow: 0 0 10px var(--neon-orange); }
+        .vu-segment.peak { background: var(--neon-red); box-shadow: 0 0 10px var(--neon-red); }
+
+        .volume-display {
+            color: var(--neon-cyan);
+            font-weight: bold;
+            margin-top: 10px;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 5px;
+            margin-bottom: 10px;
+        }
+
+        .tab {
+            padding: 10px 20px;
+            background: var(--mid-bg);
+            border: 2px solid var(--dim-gray);
+            border-radius: 5px 5px 0 0;
+            cursor: pointer;
+            transition: all 0.3s;
+            color: var(--dim-gray);
+        }
+
+        .tab.active {
+            background: var(--dark-bg);
+            border-color: var(--neon-cyan);
+            color: var(--neon-cyan);
+            box-shadow: 0 0 15px var(--border-glow);
+        }
+
+        .tab:hover {
+            border-color: var(--neon-cyan);
+        }
+
+        .filters {
+            background: var(--mid-bg);
+            border: 2px solid var(--neon-cyan);
+            border-radius: 5px;
+            padding: 15px;
+            margin-bottom: 10px;
+            transition: border-color 0.3s;
+        }
+
+        .filters-title {
+            color: var(--neon-magenta);
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .filter-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            align-items: center;
+        }
+
+        .filter-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .filter-label {
+            color: var(--neon-cyan);
+            font-weight: bold;
+        }
+
+        .filter-input {
+            background: var(--dark-bg);
+            border: 2px solid var(--neon-yellow);
+            color: var(--bright-white);
+            padding: 8px 12px;
+            border-radius: 3px;
+            font-family: inherit;
+            min-width: 200px;
+        }
+
+        .filter-input:focus {
+            outline: none;
+            box-shadow: 0 0 15px rgba(255, 255, 0, 0.5);
+        }
+
+        .filter-select {
+            background: var(--dark-bg);
+            border: 2px solid var(--neon-orange);
+            color: var(--bright-white);
+            padding: 8px 12px;
+            border-radius: 3px;
+            font-family: inherit;
+            cursor: pointer;
+        }
+
+        .station-count {
+            color: var(--neon-cyan);
+            margin-top: 10px;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        @media (max-width: 900px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .station-list-container {
+            background: var(--mid-bg);
+            border: 2px solid var(--neon-cyan);
+            border-radius: 5px;
+            overflow: hidden;
+            transition: border-color 0.3s;
+        }
+
+        .station-list-header {
+            background: var(--dark-bg);
+            padding: 10px;
+            border-bottom: 2px solid var(--neon-cyan);
+            color: var(--neon-magenta);
+            font-weight: bold;
+        }
+
+        .station-list {
+            max-height: 500px;
+            overflow-y: auto;
+        }
+
+        .station-item {
+            padding: 12px 15px;
+            border-bottom: 1px solid var(--dim-gray);
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .station-item:hover {
+            background: rgba(0, 255, 255, 0.1);
+        }
+
+        .station-item.selected {
+            background: rgba(255, 0, 255, 0.2);
+            border-left: 4px solid var(--neon-magenta);
+        }
+
+        .station-item.playing {
+            background: rgba(0, 255, 0, 0.2);
+            border-left: 4px solid var(--neon-green);
+        }
+
+        .station-info {
+            flex: 1;
+        }
+
+        .station-name {
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .station-meta {
+            font-size: 0.85em;
+            color: var(--dim-gray);
+        }
+
+        .station-fav {
+            color: var(--neon-yellow);
+            margin-right: 10px;
+        }
+
+        .station-actions {
+            display: flex;
+            gap: 5px;
+        }
+
+        .btn-action {
+            background: var(--dark-bg);
+            border: 1px solid var(--neon-cyan);
+            color: var(--neon-cyan);
+            padding: 5px 10px;
+            border-radius: 3px;
+            cursor: pointer;
+            font-family: inherit;
+            transition: all 0.3s;
+        }
+
+        .btn-action:hover {
+            background: var(--neon-cyan);
+            color: var(--dark-bg);
+            box-shadow: 0 0 10px var(--neon-cyan);
+        }
+
+        .info-panel {
+            background: var(--mid-bg);
+            border: 2px solid var(--neon-cyan);
+            border-radius: 5px;
+            padding: 15px;
+            transition: border-color 0.3s;
+        }
+
+        .info-title {
+            color: var(--neon-magenta);
+            font-weight: bold;
+            margin-bottom: 15px;
+            border-bottom: 2px solid var(--neon-cyan);
+            padding-bottom: 10px;
+        }
+
+        .info-row {
+            display: flex;
+            margin-bottom: 10px;
+        }
+
+        .info-label {
+            color: var(--neon-cyan);
+            width: 100px;
+            font-weight: bold;
+        }
+
+        .info-value {
+            color: var(--bright-white);
+        }
+
+        .now-playing-section {
+            margin-top: 20px;
+            padding-top: 15px;
+            border-top: 2px solid var(--neon-green);
+        }
+
+        .now-playing-title {
+            color: var(--neon-green);
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .volume-bar {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .volume-slider {
+            flex: 1;
+            -webkit-appearance: none;
+            height: 8px;
+            background: var(--dim-gray);
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        .volume-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 20px;
+            height: 20px;
+            background: var(--neon-cyan);
+            border-radius: 50%;
+            cursor: pointer;
+            box-shadow: 0 0 10px var(--neon-cyan);
+        }
+
+        .controls {
+            background: var(--mid-bg);
+            border: 2px solid var(--neon-cyan);
+            border-radius: 5px;
+            padding: 15px;
+            margin-bottom: 10px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+            transition: border-color 0.3s;
+        }
+
+        .btn-control {
+            background: var(--dark-bg);
+            border: 2px solid var(--neon-cyan);
+            color: var(--neon-cyan);
+            padding: 12px 25px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-family: inherit;
+            font-weight: bold;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-control:hover {
+            background: var(--neon-cyan);
+            color: var(--dark-bg);
+            box-shadow: 0 0 20px var(--border-glow);
+        }
+
+        .btn-control.play {
+            border-color: var(--neon-green);
+            color: var(--neon-green);
+        }
+
+        .btn-control.play:hover {
+            background: var(--neon-green);
+            color: var(--dark-bg);
+            box-shadow: 0 0 20px rgba(0, 255, 0, 0.5);
+        }
+
+        .btn-control.stop {
+            border-color: var(--neon-red);
+            color: var(--neon-red);
+        }
+
+        .btn-control.stop:hover {
+            background: var(--neon-red);
+            color: var(--dark-bg);
+            box-shadow: 0 0 20px rgba(255, 0, 0, 0.5);
+        }
+
+        .btn-theme {
+            border-color: var(--neon-magenta);
+            color: var(--neon-magenta);
+        }
+
+        .btn-theme:hover {
+            background: var(--neon-magenta);
+            color: var(--dark-bg);
+            box-shadow: 0 0 20px rgba(255, 0, 255, 0.5);
+        }
+
+        .status-bar {
+            background: var(--mid-bg);
+            border: 2px solid var(--neon-cyan);
+            border-radius: 5px;
+            padding: 10px 15px;
+            color: var(--neon-cyan);
+            transition: border-color 0.3s, color 0.3s;
+        }
+
+        .status-bar.error {
+            border-color: var(--neon-red);
+            color: var(--neon-red);
+        }
+
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal {
+            background: var(--mid-bg);
+            border: 2px solid var(--neon-cyan);
+            border-radius: 10px;
+            padding: 30px;
+            max-width: 600px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+            box-shadow: 0 0 50px var(--border-glow);
+        }
+
+        .modal-title {
+            color: var(--neon-magenta);
+            font-size: 1.5em;
+            font-weight: bold;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .help-section {
+            margin-bottom: 20px;
+        }
+
+        .help-section-title {
+            color: var(--neon-cyan);
+            font-weight: bold;
+            margin-bottom: 10px;
+            border-bottom: 1px solid var(--dim-gray);
+            padding-bottom: 5px;
+        }
+
+        .help-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 5px 0;
+            color: var(--bright-white);
+        }
+
+        .help-key {
+            color: var(--neon-yellow);
+            font-weight: bold;
+        }
+
+        .btn-close {
+            background: var(--neon-red);
+            border: none;
+            color: var(--dark-bg);
+            padding: 10px 30px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-family: inherit;
+            font-weight: bold;
+            margin-top: 20px;
+            width: 100%;
+        }
+
+        .btn-close:hover {
+            background: var(--bright-white);
+            box-shadow: 0 0 20px var(--bright-white);
+        }
+
+        /* ── Theme Selector Modal ─────────────────────────────────────────────────── */
+        .theme-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .theme-card {
+            border: 2px solid var(--dim-gray);
+            border-radius: 8px;
+            padding: 15px;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: center;
+        }
+
+        .theme-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .theme-card.active {
+            border-color: var(--neon-green);
+            box-shadow: 0 0 20px rgba(0, 255, 0, 0.3);
+        }
+
+        .theme-preview {
+            height: 60px;
+            border-radius: 5px;
+            margin-bottom: 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+            overflow: hidden;
+        }
+
+        .theme-preview-bar {
+            height: 12px;
+            border-radius: 2px;
+        }
+
+        .theme-name {
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .theme-desc {
+            font-size: 0.8em;
+            color: var(--dim-gray);
+        }
+
+        ::-webkit-scrollbar {
+            width: 10px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--dark-bg);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--neon-cyan);
+            border-radius: 5px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--neon-magenta);
+        }
+
+        .loading {
+            text-align: center;
+            padding: 50px;
+            color: var(--neon-cyan);
+        }
+
+        .loading-spinner {
+            font-size: 2em;
+            animation: spin 1s linear infinite;
+        }
+
+        @media (max-width: 600px) {
+            .header {
+                flex-direction: column;
+                text-align: center;
+                gap: 10px;
+            }
+
+            .filter-row {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .filter-input, .filter-select {
+                width: 100%;
+            }
+
+            .controls {
+                flex-direction: column;
+            }
+
+            .btn-control {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body data-theme="cyberpunk">
+    <div class="container">
+        <div class="header">
+            <div class="logo">> W E B R A D I O P L U S <span style="font-size: 0.6em; color: var(--neon-magenta);">v1.0</span></div>
+            <div class="now-playing" id="nowPlaying">
+                <span class="spinner">⟳</span> Ready to play
+            </div>
+            <div style="display: flex; gap: 10px; align-items: center;">
+                <button class="btn-action" id="btnThemeSelect">🎨 THEMES</button>
+                <span style="color: var(--neon-cyan);">[ONLINE]</span>
+            </div>
+        </div>
+
+        <div class="vu-container">
+            <div class="vu-title">◈ VU METER <span id="vuStatus">[stopped]</span></div>
+            <div class="vu-meter" id="vuMeter"></div>
+            <div class="volume-display">VOL: <span id="volumeDisplay">80</span>%</div>
+        </div>
+
+        <div class="tabs">
+            <div class="tab active" data-tab="all">[1] ALL (<span id="allCount">0</span>)</div>
+            <div class="tab" data-tab="fav">[2] FAVS (<span id="favCount">0</span>)</div>
+            <div class="tab" data-tab="hist">[3] HISTORY (<span id="histCount">0</span>)</div>
+        </div>
+
+        <div class="filters">
+            <div class="filters-title">[ FILTERS ]</div>
+            <div class="filter-row">
+                <div class="filter-group">
+                    <span class="filter-label">SEARCH</span>
+                    <input type="text" class="filter-input" id="searchInput" placeholder="type to search...">
+                </div>
+                <div class="filter-group">
+                    <span class="filter-label">GENRE</span>
+                    <select class="filter-select" id="genreSelect"></select>
+                </div>
+                <div class="filter-group">
+                    <span class="filter-label">CTRY</span>
+                    <select class="filter-select" id="countrySelect"></select>
+                </div>
+            </div>
+            <div class="station-count">
+                <span id="loadingSpinner"> </span> <span id="stationCount">0</span> stations
+            </div>
+        </div>
+
+        <div class="main-content">
+            <div class="station-list-container">
+                <div class="station-list-header" id="listTitle">STATIONS</div>
+                <div class="station-list" id="stationList">
+                    <div class="loading">
+                        <div class="loading-spinner">⟳</div>
+                        <div>Loading stations...</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="info-panel">
+                <div class="info-title">◈ INFO</div>
+                <div id="infoContent">
+                    <div style="color: var(--dim-gray); text-align: center; padding: 50px;">
+                        Select a station to view details
+                    </div>
+                </div>
+                <div class="now-playing-section" id="nowPlayingSection" style="display: none;">
+                    <div class="now-playing-title">◈ NOW PLAYING</div>
+                    <div id="nowPlayingStation" style="color: var(--neon-green); font-weight: bold;"></div>
+                    <div class="volume-bar">
+                        <span>VOL</span>
+                        <input type="range" class="volume-slider" id="volumeSlider" min="0" max="100" value="80">
+                        <span id="volumePercent">80%</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="controls">
+            <button class="btn-control play" id="btnPlay">▶ PLAY</button>
+            <button class="btn-control stop" id="btnStop">■ STOP</button>
+            <button class="btn-action" id="btnFav">★ ADD FAV</button>
+            <button class="btn-action" id="btnUnfav">✕ REM FAV</button>
+            <button class="btn-action" id="btnReload">⟳ RELOAD</button>
+            <button class="btn-action" id="btnHelp">? HELP</button>
+        </div>
+
+        <div class="status-bar" id="statusBar">
+            Welcome! Loading top stations...
+        </div>
+    </div>
+
+    <!-- Help Modal -->
+    <div class="modal-overlay" id="helpModal">
+        <div class="modal">
+            <div class="modal-title">◈ HELP -- press ? to close</div>
+            <div class="help-section">
+                <div class="help-section-title">NAVIGATION</div>
+                <div class="help-item"><span class="help-key">↑ / ↓</span><span>Move up/down</span></div>
+                <div class="help-item"><span class="help-key">PgUp / PgDn</span><span>Page scroll</span></div>
+                <div class="help-item"><span class="help-key">Home / End</span><span>First / Last</span></div>
+            </div>
+            <div class="help-section">
+                <div class="help-section-title">PLAYBACK</div>
+                <div class="help-item"><span class="help-key">ENTER</span><span>Play selected</span></div>
+                <div class="help-item"><span class="help-key">S</span><span>Stop</span></div>
+                <div class="help-item"><span class="help-key">+ / -</span><span>Volume +5 / -5</span></div>
+            </div>
+            <div class="help-section">
+                <div class="help-section-title">TABS</div>
+                <div class="help-item"><span class="help-key">1</span><span>All stations</span></div>
+                <div class="help-item"><span class="help-key">2</span><span>Favorites</span></div>
+                <div class="help-item"><span class="help-key">3</span><span>History</span></div>
+            </div>
+            <div class="help-section">
+                <div class="help-section-title">FAVORITES</div>
+                <div class="help-item"><span class="help-key">A</span><span>Add to favorites</span></div>
+                <div class="help-item"><span class="help-key">X</span><span>Remove from favorites</span></div>
+            </div>
+            <div class="help-section">
+                <div class="help-section-title">SEARCH / FILTER</div>
+                <div class="help-item"><span class="help-key">F</span><span>Focus search bar</span></div>
+                <div class="help-item"><span class="help-key">G / Shift+G</span><span>Next / prev genre</span></div>
+                <div class="help-item"><span class="help-key">C / Shift+C</span><span>Next / prev country</span></div>
+                <div class="help-item"><span class="help-key">R</span><span>Reload stations</span></div>
+                <div class="help-item"><span class="help-key">ESC</span><span>Reset all filters</span></div>
+            </div>
+            <button class="btn-close" id="btnCloseHelp">CLOSE</button>
+        </div>
+    </div>
+
+    <!-- Theme Selector Modal -->
+    <div class="modal-overlay" id="themeModal">
+        <div class="modal">
+            <div class="modal-title">🎨 SELECT THEME</div>
+            <div class="theme-grid" id="themeGrid">
+                <!-- Theme cards generated by JS -->
+            </div>
+            <button class="btn-close" id="btnCloseTheme">CLOSE</button>
+        </div>
+    </div>
+
+    <audio id="audioPlayer"></audio>
+
+    <script>
+        // =============================================================================
+        //  THEME CONFIG
+        // =============================================================================
+        const THEMES = [
+            {
+                id: 'cyberpunk',
+                name: 'Cyberpunk',
+                desc: 'Neon lights & dark vibes',
+                colors: ['#00ffff', '#ff00ff', '#00ff00', '#0a0a0a']
+            },
+            {
+                id: 'gruvbox',
+                name: 'Gruvbox',
+                desc: 'Warm retro terminal',
+                colors: ['#8ec07c', '#d3869b', '#b8bb26', '#1d2021']
+            },
+            {
+                id: 'solarized',
+                name: 'Solarized',
+                desc: 'Classic dev favorite',
+                colors: ['#2aa198', '#d33682', '#859900', '#002b36']
+            },
+            {
+                id: 'catppuccin',
+                name: 'Catppuccin',
+                desc: 'Soft pastel dreams',
+                colors: ['#89dceb', '#f5c2e7', '#a6e3a1', '#1e1e2e']
+            },
+            {
+                id: 'nord',
+                name: 'Nord',
+                desc: 'Arctic blue serenity',
+                colors: ['#88c0d0', '#b48ead', '#a3be8c', '#2e3440']
+            },
+            {
+                id: 'material-dark',
+                name: 'Material Dark',
+                desc: 'Google Material Design dark',
+                colors: ['#00bcd4', '#e91e63', '#4caf50', '#121212']
+            }
+        ];
+
+        // =============================================================================
+        //  CONFIG & CONSTANTS
+        // =============================================================================
+        const API_HOSTS = [
+            "de1.api.radio-browser.info",
+            "nl1.api.radio-browser.info",
+            "at1.api.radio-browser.info",
+        ];
+        const API_TIMEOUT = 8000;
+        const MAX_RESULTS = 150;
+
+        const GENRES = [
+            "All Genres","Pop","Rock","Jazz","Classical","Electronic",
+            "Hip-Hop","Metal","Blues","Country","Ambient","Techno",
+            "House","Reggae","R&B","Folk","Indie","Punk","Soul",
+            "News","Talk","Sports","Lofi","Chillout","Synthwave",
+        ];
+
+        const COUNTRIES = [
+            "All Countries","United States","United Kingdom","Canada",
+            "France","Germany","Japan","Australia","Brazil","Spain",
+            "Italy","Netherlands","Sweden","Norway","Finland","Russia",
+            "Mexico","Argentina","South Korea","India",
+        ];
+
+        // =============================================================================
+        //  STATE
+        // =============================================================================
+        let state = {
+            stations: [],
+            filtered: [],
+            selected: 0,
+            offset: 0,
+            currentTab: 'all',
+            searchStr: '',
+            genreIdx: 0,
+            countryIdx: 0,
+            isLoading: false,
+            isPlaying: false,
+            currentStation: null,
+            volume: 80,
+            favorites: [],
+            history: [],
+            vuLevels: new Array(16).fill(0),
+            vuTargets: new Array(16).fill(0),
+            vuPeaks: new Array(16).fill(0),
+            vuTime: 0,
+            currentTheme: 'cyberpunk',
+        };
+
+        let audio = document.getElementById('audioPlayer');
+        let vuAnimation = null;
+        let searchTimeout = null;
+
+        // =============================================================================
+        //  THEME FUNCTIONS
+        // =============================================================================
+        function loadTheme() {
+            const saved = localStorage.getItem('tradio_theme');
+            if (saved && THEMES.find(t => t.id === saved)) {
+                state.currentTheme = saved;
+            }
+            applyTheme(state.currentTheme);
+        }
+
+        function saveTheme(themeId) {
+            localStorage.setItem('tradio_theme', themeId);
+            state.currentTheme = themeId;
+        }
+
+        function applyTheme(themeId) {
+            document.body.setAttribute('data-theme', themeId);
+            
+            // Update active state on theme cards
+            document.querySelectorAll('.theme-card').forEach(card => {
+                card.classList.toggle('active', card.dataset.theme === themeId);
+            });
+            
+            setStatus(`Theme: ${themeId}`, false);
+        }
+
+        function renderThemeGrid() {
+            const grid = document.getElementById('themeGrid');
+            grid.innerHTML = '';
+            
+            THEMES.forEach(theme => {
+                const card = document.createElement('div');
+                card.className = `theme-card${theme.id === state.currentTheme ? ' active' : ''}`;
+                card.dataset.theme = theme.id;
+                
+                const previewBars = theme.colors.map(c => 
+                    `<div class="theme-preview-bar" style="background: ${c};"></div>`
+                ).join('');
+                
+                card.innerHTML = `
+                    <div class="theme-preview">${previewBars}</div>
+                    <div class="theme-name" style="color: ${theme.colors[0]}">${theme.name}</div>
+                    <div class="theme-desc">${theme.desc}</div>
+                `;
+                
+                card.addEventListener('click', () => {
+                    applyTheme(theme.id);
+                    saveTheme(theme.id);
+                });
+                
+                grid.appendChild(card);
+            });
+        }
+
+        function openThemeModal() {
+            renderThemeGrid();
+            document.getElementById('themeModal').classList.add('active');
+        }
+
+        function closeThemeModal() {
+            document.getElementById('themeModal').classList.remove('active');
+        }
+
+        // =============================================================================
+        //  LOCAL STORAGE
+        // =============================================================================
+        function loadFavorites() {
+            try {
+                const data = localStorage.getItem('tradio_favorites');
+                state.favorites = data ? JSON.parse(data) : [];
+            } catch (e) {
+                state.favorites = [];
+            }
+            updateCounts();
+        }
+
+        function saveFavorites() {
+            localStorage.setItem('tradio_favorites', JSON.stringify(state.favorites));
+            updateCounts();
+        }
+
+        function loadHistory() {
+            try {
+                const data = localStorage.getItem('tradio_history');
+                state.history = data ? JSON.parse(data) : [];
+            } catch (e) {
+                state.history = [];
+            }
+            updateCounts();
+        }
+
+        function saveHistory() {
+            state.history = state.history.slice(0, 50);
+            localStorage.setItem('tradio_history', JSON.stringify(state.history));
+            updateCounts();
+        }
+
+        function addToFavorites(station) {
+            const uuid = station.stationuuid;
+            if (!state.favorites.find(s => s.stationuuid === uuid)) {
+                state.favorites.push(station);
+                saveFavorites();
+                setStatus(`Added to favorites: ${station.name}`, false);
+                return true;
+            }
+            setStatus('Already in favorites.', false);
+            return false;
+        }
+
+        function removeFromFavorites(station) {
+            const uuid = station.stationuuid;
+            const before = state.favorites.length;
+            state.favorites = state.favorites.filter(s => s.stationuuid !== uuid);
+            if (state.favorites.length < before) {
+                saveFavorites();
+                setStatus(`Removed: ${station.name}`, false);
+                if (state.currentTab === 'fav') {
+                    state.selected = Math.max(0, state.selected - 1);
+                }
+                return true;
+            }
+            setStatus('Not in favorites.', false);
+            return false;
+        }
+
+        function isFavorite(station) {
+            return state.favorites.some(s => s.stationuuid === station.stationuuid);
+        }
+
+        function addToHistory(station) {
+            state.history = state.history.filter(e => e.station.stationuuid !== station.stationuuid);
+            state.history.unshift({
+                station: station,
+                ts: new Date().toLocaleString(),
+            });
+            saveHistory();
+        }
+
+        // =============================================================================
+        //  API
+        // =============================================================================
+        async function apiGet(endpoint, params = {}) {
+            params.hidebroken = 'true';
+            params.limit = MAX_RESULTS;
+
+            for (const host of [null, ...API_HOSTS]) {
+                try {
+                    const url = host
+                        ? `https://${host}/json/${endpoint}`
+                        : `https://${API_HOSTS[0]}/json/${endpoint}`;
+
+                    const controller = new AbortController();
+                    const timeout = setTimeout(() => controller.abort(), API_TIMEOUT);
+
+                    const queryString = new URLSearchParams(params).toString();
+                    const response = await fetch(`${url}?${queryString}`, {
+                        signal: controller.signal,
+                        headers: { 'User-Agent': 'tradio-web/2.0' },
+                    });
+
+                    clearTimeout(timeout);
+
+                    if (!response.ok) throw new Error('API error');
+                    return await response.json();
+                } catch (e) {
+                    continue;
+                }
+            }
+            return [];
+        }
+
+        async function searchStations(name = '', genre = '', country = '', useFilters = false) {
+            state.isLoading = true;
+            setStatus('Loading stations...', false);
+            updateLoadingSpinner(true);
+
+            const params = { order: 'votes', reverse: 'true' };
+            
+            if (name && name.trim()) params.name = name.trim();
+            if (useFilters && genre && genre !== 'All Genres') params.tag = genre.toLowerCase();
+            if (useFilters && country && country !== 'All Countries') params.country = country;
+
+            try {
+                if (!name && genre === 'All Genres' && country === 'All Countries') {
+                    state.stations = await apiGet('stations/topvote', { order: 'votes', reverse: 'true' });
+                } else {
+                    state.stations = await apiGet('stations/search', params);
+                }
+                applyFilter();
+                setStatus(`Loaded ${state.filtered.length} stations`, false);
+            } catch (e) {
+                setStatus(`Error: ${e.message}`, true);
+            } finally {
+                state.isLoading = false;
+                updateLoadingSpinner(false);
+            }
+        }
+
+        async function clickStation(uuid) {
+            try {
+                await apiGet(`url/${uuid}`);
+            } catch (e) {}
+        }
+
+        // =============================================================================
+        //  FILTER
+        // =============================================================================
+        function applyFilter() {
+            const q = state.searchStr.toLowerCase().trim();
+            state.filtered = state.stations.filter(s =>
+                !q ||
+                s.name.toLowerCase().includes(q) ||
+                (s.tags || '').toLowerCase().includes(q)
+            );
+            state.selected = 0;
+            state.offset = 0;
+            renderStationList();
+            updateCounts();
+        }
+
+        // =============================================================================
+        //  PLAYER
+        // =============================================================================
+        function playStation(station) {
+            stopPlayback();
+
+            const url = station.url_resolved || station.url;
+            if (!url) {
+                setStatus('No stream URL available', true);
+                return;
+            }
+
+            setStatus(`Connecting: ${station.name}...`, false);
+
+            audio.src = url;
+            audio.volume = state.volume / 100;
+
+            audio.play().then(() => {
+                state.isPlaying = true;
+                state.currentStation = station;
+                addToHistory(station);
+                clickStation(station.stationuuid);
+                setStatus(`▶ Playing: ${station.name}`, false);
+                startVUAnimation();
+                updateNowPlaying();
+                renderStationList();
+                renderInfoPanel();
+            }).catch(e => {
+                setStatus(`Stream failed: ${e.message}`, true);
+                stopPlayback();
+            });
+        }
+
+        function stopPlayback() {
+            audio.pause();
+            audio.src = '';
+            state.isPlaying = false;
+            state.currentStation = null;
+            stopVUAnimation();
+            setStatus('Stopped.', false);
+            updateNowPlaying();
+            renderStationList();
+            renderInfoPanel();
+        }
+
+        function setVolume(vol) {
+            state.volume = Math.max(0, Math.min(100, vol));
+            audio.volume = state.volume / 100;
+            document.getElementById('volumeDisplay').textContent = state.volume;
+            document.getElementById('volumeSlider').value = state.volume;
+            document.getElementById('volumePercent').textContent = `${state.volume}%`;
+        }
+
+        // =============================================================================
+        //  VU METER
+        // =============================================================================
+        function initVUMeter() {
+            const container = document.getElementById('vuMeter');
+            container.innerHTML = '';
+            for (let i = 0; i < 16; i++) {
+                const bar = document.createElement('div');
+                bar.className = 'vu-bar';
+                bar.id = `vuBar${i}`;
+                for (let j = 0; j < 8; j++) {
+                    const seg = document.createElement('div');
+                    seg.className = 'vu-segment';
+                    bar.appendChild(seg);
+                }
+                container.appendChild(bar);
+            }
+        }
+
+        function updateVUMeter() {
+            if (!state.isPlaying) {
+                state.vuLevels = state.vuLevels.map(l => l * 0.8);
+            } else {
+                state.vuTime += 0.08;
+                for (let i = 0; i < 16; i++) {
+                    const phase = i * 0.4;
+                    const target = Math.max(0.05, Math.min(1.0,
+                        0.45 + 0.25 * Math.sin(state.vuTime * 1.3 + phase) +
+                        0.20 * Math.sin(state.vuTime * 7.1 + phase * 2.3) +
+                        0.10 * Math.sin(state.vuTime * 13.7 + phase * 0.7)
+                    ));
+                    state.vuTargets[i] = target;
+                    state.vuLevels[i] += (target - state.vuLevels[i]) * (target > state.vuLevels[i] ? 0.55 : 0.12);
+                    if (state.vuLevels[i] >= state.vuPeaks[i]) {
+                        state.vuPeaks[i] = state.vuLevels[i];
+                    } else {
+                        state.vuPeaks[i] = Math.max(0, state.vuPeaks[i] - 0.04);
+                    }
+                }
+            }
+
+            for (let i = 0; i < 16; i++) {
+                const bar = document.getElementById(`vuBar${i}`);
+                if (!bar) continue;
+                const segments = bar.querySelectorAll('.vu-segment');
+                const filled = Math.floor(state.vuLevels[i] * 8);
+                const peak = Math.floor(state.vuPeaks[i] * 8);
+
+                segments.forEach((seg, j) => {
+                    seg.className = 'vu-segment';
+                    if (j < filled) {
+                        if (j < 4) seg.classList.add('low');
+                        else if (j < 6) seg.classList.add('mid');
+                        else if (j < 7) seg.classList.add('high');
+                        else seg.classList.add('peak');
+                    }
+                    if (j === peak && j >= filled) {
+                        seg.style.background = 'var(--neon-red)';
+                        seg.style.boxShadow = '0 0 10px var(--neon-red)';
+                    } else {
+                        seg.style.background = '';
+                        seg.style.boxShadow = '';
+                    }
+                });
+            }
+
+            document.getElementById('vuStatus').textContent = state.isPlaying ? '[active]' : '[stopped]';
+        }
+
+        function startVUAnimation() {
+            if (vuAnimation) cancelAnimationFrame(vuAnimation);
+            function animate() {
+                updateVUMeter();
+                vuAnimation = requestAnimationFrame(animate);
+            }
+            animate();
+        }
+
+        function stopVUAnimation() {
+            if (vuAnimation) cancelAnimationFrame(vuAnimation);
+            vuAnimation = null;
+            updateVUMeter();
+        }
+
+        // =============================================================================
+        //  UI RENDERING
+        // =============================================================================
+        function setStatus(msg, isError = false) {
+            const bar = document.getElementById('statusBar');
+            bar.textContent = msg;
+            bar.className = 'status-bar' + (isError ? ' error' : '');
+        }
+
+        function updateLoadingSpinner(show) {
+            document.getElementById('loadingSpinner').textContent = show ? '⟳' : ' ';
+        }
+
+        function updateCounts() {
+            document.getElementById('allCount').textContent = state.filtered.length;
+            document.getElementById('favCount').textContent = state.favorites.length;
+            document.getElementById('histCount').textContent = state.history.length;
+            document.getElementById('stationCount').textContent =
+                state.currentTab === 'all' ? state.filtered.length :
+                state.currentTab === 'fav' ? state.favorites.length :
+                state.history.length;
+        }
+
+        function getCurrentList() {
+            if (state.currentTab === 'fav') return state.favorites;
+            if (state.currentTab === 'hist') return state.history.map(e => e.station);
+            return state.filtered;
+        }
+
+        function renderStationList() {
+            const container = document.getElementById('stationList');
+            const list = getCurrentList();
+            const title = document.getElementById('listTitle');
+
+            title.textContent = state.currentTab === 'all' ? 'STATIONS' :
+                state.currentTab === 'fav' ? 'FAVORITES' : 'HISTORY';
+
+            if (list.length === 0) {
+                container.innerHTML = '<div class="loading">No stations found</div>';
+                return;
+            }
+
+            container.innerHTML = '';
+            const playingUuid = state.currentStation?.stationuuid || '';
+
+            list.forEach((station, idx) => {
+                const item = document.createElement('div');
+                item.className = 'station-item';
+                if (idx === state.selected) item.classList.add('selected');
+                if (station.stationuuid === playingUuid) item.classList.add('playing');
+
+                const isFav = isFavorite(station);
+                const bitrate = station.bitrate || '?';
+                const country = station.countrycode || '??';
+                const votes = station.votes || 0;
+
+                item.innerHTML = `
+                    <div class="station-info">
+                        <div class="station-name">${isFav ? '<span class="station-fav">★</span>' : ''}${station.name || 'Unknown'}</div>
+                        <div class="station-meta">${country} | ${bitrate}k | v${votes.toLocaleString()}</div>
+                    </div>
+                    <div class="station-actions">
+                        <button class="btn-action" onclick="event.stopPropagation(); playByIndex(${idx})">▶</button>
+                        <button class="btn-action" onclick="event.stopPropagation(); toggleFavByIndex(${idx})">${isFav ? '✕' : '★'}</button>
+                    </div>
+                `;
+
+                item.addEventListener('click', () => {
+                    state.selected = idx;
+                    renderStationList();
+                    renderInfoPanel();
+                });
+
+                item.addEventListener('dblclick', () => playByIndex(idx));
+
+                container.appendChild(item);
+            });
+
+            updateCounts();
+        }
+
+        function renderInfoPanel() {
+            const container = document.getElementById('infoContent');
+            const list = getCurrentList();
+
+            if (!list.length || state.selected >= list.length) {
+                container.innerHTML = '<div style="color: var(--dim-gray); text-align: center; padding: 50px;">Select a station to view details</div>';
+                document.getElementById('nowPlayingSection').style.display = 'none';
+                return;
+            }
+
+            const station = list[state.selected];
+            const isFav = isFavorite(station);
+
+            container.innerHTML = `
+                <div style="color: var(--neon-magenta); font-weight: bold; font-size: 1.2em; margin-bottom: 15px;">${station.name || 'Unknown'}</div>
+                <div class="info-row"><span class="info-label">Country</span><span class="info-value">${station.country || '-'}</span></div>
+                <div class="info-row"><span class="info-label">State</span><span class="info-value">${station.state || '-'}</span></div>
+                <div class="info-row"><span class="info-label">Language</span><span class="info-value">${station.language || '-'}</span></div>
+                <div class="info-row"><span class="info-label">Tags</span><span class="info-value">${station.tags || '-'}</span></div>
+                <div class="info-row"><span class="info-label">Bitrate</span><span class="info-value">${station.bitrate ? station.bitrate + ' kbps' : '-'}</span></div>
+                <div class="info-row"><span class="info-label">Codec</span><span class="info-value">${station.codec || '-'}</span></div>
+                <div class="info-row"><span class="info-label">Votes</span><span class="info-value">v ${station.votes?.toLocaleString() || 0}</span></div>
+                <div class="info-row"><span class="info-label">Favorite</span><span class="info-value" style="color: ${isFav ? 'var(--neon-yellow)' : 'var(--dim-gray)'}">${isFav ? '★ YES' : '✕ NO'}</span></div>
+            `;
+
+            const nowPlayingSection = document.getElementById('nowPlayingSection');
+            if (state.isPlaying && state.currentStation) {
+                nowPlayingSection.style.display = 'block';
+                document.getElementById('nowPlayingStation').textContent = state.currentStation.name;
+            } else {
+                nowPlayingSection.style.display = 'none';
+            }
+        }
+
+        function updateNowPlaying() {
+            const el = document.getElementById('nowPlaying');
+            if (state.isPlaying && state.currentStation) {
+                el.innerHTML = `<span class="spinner">⟳</span> NOW: ${state.currentStation.name}`;
+                el.style.color = 'var(--neon-green)';
+            } else {
+                el.innerHTML = 'Ready to play';
+                el.style.color = 'var(--neon-cyan)';
+            }
+        }
+
+        // =============================================================================
+        //  ACTIONS
+        // =============================================================================
+        function playByIndex(idx) {
+            const list = getCurrentList();
+            if (list[idx]) {
+                state.selected = idx;
+                playStation(list[idx]);
+                renderStationList();
+                renderInfoPanel();
+            }
+        }
+
+        function toggleFavByIndex(idx) {
+            const list = getCurrentList();
+            if (list[idx]) {
+                if (isFavorite(list[idx])) {
+                    removeFromFavorites(list[idx]);
+                } else {
+                    addToFavorites(list[idx]);
+                }
+                renderStationList();
+                renderInfoPanel();
+            }
+        }
+
+        // =============================================================================
+        //  INITIALIZATION
+        // =============================================================================
+        function initFilters() {
+            const genreSelect = document.getElementById('genreSelect');
+            const countrySelect = document.getElementById('countrySelect');
+
+            GENRES.forEach((g, i) => {
+                const opt = document.createElement('option');
+                opt.value = i;
+                opt.textContent = g;
+                if (i === 0) opt.selected = true;
+                genreSelect.appendChild(opt);
+            });
+
+            COUNTRIES.forEach((c, i) => {
+                const opt = document.createElement('option');
+                opt.value = i;
+                opt.textContent = c;
+                if (i === 0) opt.selected = true;
+                countrySelect.appendChild(opt);
+            });
+
+            state.genreIdx = 0;
+            state.countryIdx = 0;
+        }
+
+        function setupEventListeners() {
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.addEventListener('click', () => {
+                    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+                    tab.classList.add('active');
+                    state.currentTab = tab.dataset.tab;
+                    state.selected = 0;
+                    renderStationList();
+                    renderInfoPanel();
+                });
+            });
+
+            document.getElementById('searchInput').addEventListener('input', (e) => {
+                state.searchStr = e.target.value;
+                
+                if (searchTimeout) clearTimeout(searchTimeout);
+                
+                searchTimeout = setTimeout(() => {
+                    state.genreIdx = 0;
+                    state.countryIdx = 0;
+                    document.getElementById('genreSelect').value = '0';
+                    document.getElementById('countrySelect').value = '0';
+                    searchStations(state.searchStr, '', '', false);
+                }, 300);
+                
+                applyFilter();
+            });
+
+            document.getElementById('genreSelect').addEventListener('change', (e) => {
+                state.genreIdx = parseInt(e.target.value) || 0;
+                searchStations(state.searchStr, GENRES[state.genreIdx], COUNTRIES[state.countryIdx], true);
+            });
+
+            document.getElementById('countrySelect').addEventListener('change', (e) => {
+                state.countryIdx = parseInt(e.target.value) || 0;
+                searchStations(state.searchStr, GENRES[state.genreIdx], COUNTRIES[state.countryIdx], true);
+            });
+
+            document.getElementById('btnPlay').addEventListener('click', () => {
+                playByIndex(state.selected);
+            });
+
+            document.getElementById('btnStop').addEventListener('click', stopPlayback);
+
+            document.getElementById('btnFav').addEventListener('click', () => {
+                const list = getCurrentList();
+                if (list[state.selected]) addToFavorites(list[state.selected]);
+                renderStationList();
+                renderInfoPanel();
+            });
+
+            document.getElementById('btnUnfav').addEventListener('click', () => {
+                const list = getCurrentList();
+                if (list[state.selected]) removeFromFavorites(list[state.selected]);
+                renderStationList();
+                renderInfoPanel();
+            });
+
+            document.getElementById('btnReload').addEventListener('click', loadStations);
+
+            document.getElementById('btnHelp').addEventListener('click', () => {
+                document.getElementById('helpModal').classList.add('active');
+            });
+
+            document.getElementById('btnCloseHelp').addEventListener('click', () => {
+                document.getElementById('helpModal').classList.remove('active');
+            });
+
+            // ✅ Theme Button
+            document.getElementById('btnThemeSelect').addEventListener('click', openThemeModal);
+            document.getElementById('btnCloseTheme').addEventListener('click', closeThemeModal);
+
+            document.getElementById('volumeSlider').addEventListener('input', (e) => {
+                setVolume(parseInt(e.target.value));
+            });
+
+            document.addEventListener('keydown', (e) => {
+                if (document.getElementById('helpModal').classList.contains('active')) {
+                    if (e.key === '?' || e.key === 'Escape') {
+                        document.getElementById('helpModal').classList.remove('active');
+                    }
+                    return;
+                }
+
+                if (document.getElementById('themeModal').classList.contains('active')) {
+                    if (e.key === 'Escape') {
+                        closeThemeModal();
+                    }
+                    return;
+                }
+
+                const list = getCurrentList();
+
+                switch(e.key) {
+                    case 'q':
+                    case 'Q':
+                        setStatus('Refresh page to restart', false);
+                        break;
+                    case '?':
+                        document.getElementById('helpModal').classList.add('active');
+                        break;
+                    case '1':
+                        document.querySelector('[data-tab="all"]').click();
+                        break;
+                    case '2':
+                        document.querySelector('[data-tab="fav"]').click();
+                        break;
+                    case '3':
+                        document.querySelector('[data-tab="hist"]').click();
+                        break;
+                    case 'f':
+                    case 'F':
+                        document.getElementById('searchInput').focus();
+                        break;
+                    case 'g':
+                        state.genreIdx = (state.genreIdx + 1) % GENRES.length;
+                        document.getElementById('genreSelect').value = state.genreIdx;
+                        searchStations(state.searchStr, GENRES[state.genreIdx], COUNTRIES[state.countryIdx], true);
+                        break;
+                    case 'G':
+                        state.genreIdx = (state.genreIdx - 1 + GENRES.length) % GENRES.length;
+                        document.getElementById('genreSelect').value = state.genreIdx;
+                        searchStations(state.searchStr, GENRES[state.genreIdx], COUNTRIES[state.countryIdx], true);
+                        break;
+                    case 'c':
+                        state.countryIdx = (state.countryIdx + 1) % COUNTRIES.length;
+                        document.getElementById('countrySelect').value = state.countryIdx;
+                        searchStations(state.searchStr, GENRES[state.genreIdx], COUNTRIES[state.countryIdx], true);
+                        break;
+                    case 'C':
+                        state.countryIdx = (state.countryIdx - 1 + COUNTRIES.length) % COUNTRIES.length;
+                        document.getElementById('countrySelect').value = state.countryIdx;
+                        searchStations(state.searchStr, GENRES[state.genreIdx], COUNTRIES[state.countryIdx], true);
+                        break;
+                    case 'r':
+                    case 'R':
+                        loadStations();
+                        break;
+                    case 's':
+                    case 'S':
+                        stopPlayback();
+                        break;
+                    case 'a':
+                    case 'A':
+                        if (list[state.selected]) addToFavorites(list[state.selected]);
+                        renderStationList();
+                        renderInfoPanel();
+                        break;
+                    case 'x':
+                    case 'X':
+                        if (list[state.selected]) removeFromFavorites(list[state.selected]);
+                        renderStationList();
+                        renderInfoPanel();
+                        break;
+                    case 'Enter':
+                        playByIndex(state.selected);
+                        break;
+                    case 'ArrowUp':
+                    case 'k':
+                    case 'K':
+                        state.selected = Math.max(0, state.selected - 1);
+                        renderStationList();
+                        renderInfoPanel();
+                        break;
+                    case 'ArrowDown':
+                    case 'j':
+                    case 'J':
+                        state.selected = Math.min(list.length - 1, state.selected + 1);
+                        renderStationList();
+                        renderInfoPanel();
+                        break;
+                    case '+':
+                    case '=':
+                        setVolume(state.volume + 5);
+                        setStatus(`Volume: ${state.volume}%`, false);
+                        break;
+                    case '-':
+                    case '_':
+                        setVolume(state.volume - 5);
+                        setStatus(`Volume: ${state.volume}%`, false);
+                        break;
+                    case 'Escape':
+                        state.searchStr = '';
+                        state.genreIdx = 0;
+                        state.countryIdx = 0;
+                        document.getElementById('searchInput').value = '';
+                        document.getElementById('genreSelect').value = '0';
+                        document.getElementById('countrySelect').value = '0';
+                        loadStations();
+                        break;
+
+                }
+            });
+
+            audio.addEventListener('error', () => {
+                setStatus('Stream error or connection lost', true);
+                stopPlayback();
+            });
+
+            audio.addEventListener('ended', () => {
+                setStatus('Stream ended', true);
+                stopPlayback();
+            });
+        }
+
+        function loadStations() {
+            searchStations(state.searchStr, '', '', false);
+        }
+
+        // =============================================================================
+        //  START
+        // =============================================================================
+        document.addEventListener('DOMContentLoaded', () => {
+            loadTheme();  // ✅ Load saved theme
+            loadFavorites();
+            loadHistory();
+            initFilters();
+            initVUMeter();
+            setupEventListeners();
+            loadStations();
+            updateVUMeter();
+
+            setStatus('Welcome! Loading top stations...', false);
+        });
+    </script>
+</body>
+</html>
